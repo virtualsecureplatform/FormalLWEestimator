@@ -1,0 +1,3 @@
+[submodule "FormalProof4FHE"]
+	path = FormalProof4FHE
+	url = https://github.com/virtualsecureplatform/FormalProof4FHE.git
