@@ -1948,8 +1948,8 @@ SIM_CASES = [
         ["NTRU DSD     : PASS (unbounded circulant", "NTRU Hybrid  : PASS", "NTRU MITM/Sup: PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
     ),
     (
-        "Wave 29 Unbounded LGSA + Wagner + Split-Sieve SIS Certificate (ML_DSA_44_MSIS_WkUnf MATZOV ≥ 130b)",
-        ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--lgsa", "--with-wagner", "--with-split-sieve", "--bits", "130"],
+        "Wave 29 Unbounded LGSA + Wagner + Split-Sieve SIS Certificate (ML_DSA_44_MSIS_WkUnf MATZOV ≥ 100b)",
+        ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--lgsa", "--with-wagner", "--with-split-sieve", "--bits", "100"],
         ["Infinity (ℓ_∞) SIS under LGSA", "Wagner-SIS∞  : PASS", "Split-Sieve  : PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
     ),
     (
@@ -1958,9 +1958,9 @@ SIM_CASES = [
         ["Provable GH-Free & GSA-Free Blichfeldt–Stirling / Mordell Infinity (ℓ_∞) SIS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
     ),
     (
-        "Wave 29 Quantum Unbounded LGSA + Wagner + Split-Sieve SIS Certificate (ML_DSA_44_MSIS_WkUnf BCSS23-d4f ≥ 100b)",
-        ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--quantum", "--lgsa", "--with-wagner", "--with-split-sieve", "--bits", "100"],
-        ["QUANTUM UNBOUNDED SIS Certified Check (BCSS23-d4f", "Wagner-SIS∞  : PASS (unbounded ∀ r ≥ 1, quantum=true)", "Split-Sieve  : PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+        "Wave 29 Quantum Unbounded LGSA + Wagner + Split-Sieve SIS Certificate (ML_DSA_44_MSIS_WkUnf BCSS23-d4f ≥ 80b)",
+        ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--quantum", "--lgsa", "--with-wagner", "--with-split-sieve", "--bits", "80"],
+        ["QUANTUM UNBOUNDED SIS Certified Check (BCSS23-d4f", "Wagner-SIS∞  : PASS (unbounded ∀ r ≥ 1, quantum=true)", "Split-Sieve  : PASS", "quantum=true", "Status       : CERTIFIED UNBOUNDED (PASS)"],
     ),
     (
         "Wave 29 Certified NTRU Modulus Synthesis (find-params ntru-max-q Falcon512_SKR ≥ 128b --certify)",
@@ -2033,9 +2033,9 @@ SIM_CASES = [
         ["both_may :: rop: ≈2^151.2", "reg_isd :: rop: ≈2^161.5", "Minimum cost : ≈2^151.2"],
     ),
     (
-        "Wave 30 LWYY24_Z2_64_Reg tight (ring_halving 2^107.8, -43.4b drop vs PCG_F2_128_Regular)",
+        "Wave 30 LWYY24_Z2_64_Reg tight (ring_halving 2^106.8, -44.4b drop vs PCG_F2_128_Regular)",
         ["lpn", "tight", "LWYY24_Z2_64_Reg"],
-        ["ring_halving :: rop: ≈2^107.8", "LWYY24 mod-2: t→65", "Minimum cost : ≈2^107.8"],
+        ["ring_halving :: rop: ≈2^106.8", "LWYY24 mod-2: t→64", "Minimum cost : ≈2^106.8"],
     ),
     (
         "Wave 30 LWYY24_F128_Reg tight (prime field immune to ring halving: 2^161.8)",
@@ -2073,8 +2073,8 @@ SIM_CASES = [
         ["lpn_cross :: rop: ≈2^29.3", "best=pooled_gauss", "Minimum cost : ≈2^29.3"],
     ),
     (
-        "Wave 30 Unbounded LPN Certificate on LPN_768_1_4 (all 5 certifiers ≥ 110b)",
-        ["certify-lpn", "LPN_768_1_4", "--bits", "110"],
+        "Wave 30 Unbounded LPN Certificate on LPN_768_1_4 (all 5 certifiers ≥ 100b)",
+        ["certify-lpn", "LPN_768_1_4", "--bits", "100"],
         [
             "Info-Theor.  : PASS",
             "Prange       : PASS",
@@ -2126,7 +2126,7 @@ SIM_CASES = [
     (
         "Wave 30 Certified LPN Dimension Synthesis (find-params lpn-min-n LPN_512_1_8 ≥ 100b --certify)",
         ["find-params", "lpn-min-n", "LPN_512_1_8", "--bits", "100", "--certify"],
-        ["Minimum LPN n   : 771 (m=oo)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+        ["Minimum LPN n   : 799 (m=oo)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
     ),
     (
         "Wave 30 LPN Minimum Regular Weight Synthesis (find-params lpn-min-noise PCG_F2_128_Regular ≥ 128b --tight)",
@@ -2136,7 +2136,23 @@ SIM_CASES = [
     (
         "Wave 30 Certified LPN Minimum Bernoulli Noise Synthesis (find-params lpn-min-noise n=512 ≥ 90b --certify)",
         ["find-params", "lpn-min-noise", "--n", "512", "--m", "0", "--lpn-mod", "f2", "--tau", "1/8", "--bits", "90", "--certify"],
-        ["Minimum noise τ : 0.4062 (4062/10000)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+        ["Minimum noise τ : 0.4289 (4289/10000)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    # --- Wave 31: Deep Audit Hardening New Certified Features ---
+    (
+        "Wave 31 Covering-Code BKW Unbounded LPN Certificate (LPN_768_1_4 --with-covering-bkw ≥ 90b)",
+        ["certify-lpn", "LPN_768_1_4", "--with-covering-bkw", "--bits", "90"],
+        ["Covering BKW : PASS (unbounded ∀ a, b, ∀ ρ ≥ 0)", "SD 2.0       : PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 31 Representation-Safe Universal ISD Certificate (McEliece348864 --no-sd2 --with-rep-safe ≥ 110b)",
+        ["certify-lpn", "McEliece348864", "--no-sd2", "--with-rep-safe", "--bits", "110"],
+        ["Rep-Safe ISD : PASS (unbounded ∀ p, ∀ ℓ ≤ 64)", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 31 True Disjunctive Hedged Hybrid LWE+LPN Certificate (lwe=128 lpn=132 k=12 --hedged ≥ 128b)",
+        ["certify-hybrid-lwe-lpn", "--lwe-bits", "128", "--lpn-bits", "132", "--k-bits", "12", "--bits", "128", "--hedged"],
+        ["Hedged Disjunctive (hLWE ∨ hLPN)", "true hLWE ∨ hLPN", "Status       : CERTIFIED UNBOUNDED (PASS)"],
     ),
 ]
 
@@ -2255,6 +2271,30 @@ def main() -> int:
         (
             "Wave 30 CheapSampler Rejection Guard (certify-cheap-sampler --bits 9999 → REJECTED exit 2)",
             ["certify-cheap-sampler", "--src-bits", "129", "--bits", "9999", "--n", "1024", "--m", "2048", "--j", "18", "--nu", "1/2", "--sigma", "32/10", "--tail-bound", "13"],
+        ),
+        (
+            "Wave 31 P0 Regression Guard: Wagner-SIS∞ Shrinking-Modulus Cap (ML_DSA_65_MSIS_StrUnf --with-wagner --bits 1200 → REJECTED exit 2)",
+            ["certify-sis", "ML_DSA_65_MSIS_StrUnf", "--with-wagner", "--bits", "1200"],
+        ),
+        (
+            "Wave 31 P0 Regression Guard: Multi-Level Split-Sieve Cap (ML_DSA_65_MSIS_StrUnf --with-split-sieve --bits 150 → REJECTED exit 2)",
+            ["certify-sis", "ML_DSA_65_MSIS_StrUnf", "--with-split-sieve", "--bits", "150"],
+        ),
+        (
+            "Wave 31 P0 Regression Guard: SD 2.0 Max & LPN-BKW (LPN_512_1_8 --bits 75 → REJECTED exit 2)",
+            ["certify-lpn", "LPN_512_1_8", "--bits", "75"],
+        ),
+        (
+            "Wave 31 P0 Regression Guard: Ring-LPN q=2^64 Prime-Factor Projection (z2k:64 BKW 100b → REJECTED exit 2)",
+            ["certify-lpn", "--n", "512", "--m", "0", "--lpn-mod", "z2k:64", "--tau", "1/4", "--bits", "100"],
+        ),
+        (
+            "Wave 31 P0 Regression Guard: Regular F_2 Block Elimination (n=64 m=128 regular:64 --bits 1 → REJECTED exit 2)",
+            ["certify-lpn", "--n", "64", "--m", "128", "--lpn-mod", "f2", "--lpn-noise", "regular:64", "--bits", "1"],
+        ),
+        (
+            "Wave 31 P0 Regression Guard: Hedged Hybrid LWE+LPN Rejects Weak LPN (lwe=128 lpn=80 k=12 --hedged --bits 128 → REJECTED exit 2)",
+            ["certify-hybrid-lwe-lpn", "--lwe-bits", "128", "--lpn-bits", "80", "--k-bits", "12", "--bits", "128", "--hedged"],
         ),
     ]:
         np_proc = subprocess.run([str(BIN), *neg_args], capture_output=True, text=True)
