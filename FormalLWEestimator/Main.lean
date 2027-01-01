@@ -4,16 +4,16 @@ Released under MIT license as described in the file LICENSE.
 Authors: Kotaro Matsuoka
 -/
 
-import FormalProof4FHE.LWE.Estimator.Estimate
-import FormalProof4FHE.LWE.Estimator.Certificate
+import FormalLWEestimator.Estimator.Estimate
+import FormalLWEestimator.Estimator.Certificate
 
-open FormalProof4FHE.LWE.Estimator
+open FormalLWEestimator.Estimator
 
 /-!
 # FormalLWEestimator Command-Line Interface
 
 Runnable verified alternative to `lwe-estimator` (`lattice-estimator` LWE module),
-backed by the formally proved library in `FormalProof4FHE.LWE.Estimator`.
+backed by the formally proved library in `FormalLWEestimator.Estimator`.
 -/
 
 namespace FormalLWEestimator

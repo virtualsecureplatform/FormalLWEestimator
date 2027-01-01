@@ -2,8 +2,7 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
-FP_ROOT="${ROOT}/FormalProof4FHE"
-IMAGE="${FP_ROOT}/build/formalproof4fhe.sif"
+IMAGE="${LWE_ESTIMATOR_IMAGE:-${ROOT}/build/lean4.sif}"
 BIN_DIR="${ROOT}/build/native"
 BIN="${BIN_DIR}/lwe-estimate"
 
@@ -13,19 +12,19 @@ MODULES=(
   Reduction
   Prob
   Simulator
-  LWR
   PrimalUSVP
-  PrimalHybrid
-  NTRU
+  LWR
+  AroraGB
   SIS
+  Dual
+  PrimalHybrid
   LPN
   LPNReductions
-  Dual
   DualProvable
   CodedBKW
-  AroraGB
   Guess
   TwoStep
+  NTRU
   Estimate
   Certificate
 )
@@ -33,7 +32,7 @@ MODULES=(
 HASH_FILE="${BIN_DIR}/.src_hash"
 SRC_FILES=()
 for m in "${MODULES[@]}"; do
-  SRC_FILES+=("${FP_ROOT}/FormalProof4FHE/LWE/Estimator/${m}.lean")
+  SRC_FILES+=("${ROOT}/FormalLWEestimator/Estimator/${m}.lean")
 done
 SRC_FILES+=("${ROOT}/FormalLWEestimator/Main.lean")
 CURRENT_HASH=$(sha256sum "${SRC_FILES[@]}" | sha256sum | awk '{print $1}')
@@ -51,21 +50,21 @@ fi
 if [[ "${needs_build}" == true ]]; then
   if [[ ! -f "${IMAGE}" ]] && ! command -v lean >/dev/null 2>&1; then
     echo "Neither host 'lean' nor container image '${IMAGE}' found." >&2
-    echo "Run FormalProof4FHE/scripts/container-build first." >&2
+    echo "Install Lean 4 (leanprover/lean4:v4.36.0 via elan) or set LWE_ESTIMATOR_IMAGE." >&2
     exit 1
   fi
   echo "Building verified native lwe-estimate binary..." >&2
-  mkdir -p "${BIN_DIR}/FormalProof4FHE/LWE/Estimator"
+  mkdir -p "${BIN_DIR}/FormalLWEestimator/Estimator"
   build_cmd='
     set -euo pipefail
     out=/est/build/native
     opts=(-DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true)
-    for m in Interval Parameters Reduction Prob Simulator LWR PrimalUSVP PrimalHybrid NTRU SIS LPN LPNReductions Dual DualProvable CodedBKW AroraGB Guess TwoStep Estimate Certificate; do
+    for m in Interval Parameters Reduction Prob Simulator PrimalUSVP LWR AroraGB SIS Dual PrimalHybrid LPN LPNReductions DualProvable CodedBKW Guess TwoStep NTRU Estimate Certificate; do
       LEAN_PATH="$out" lean "${opts[@]}" \
-        --root=/fp \
-        -o "$out/FormalProof4FHE/LWE/Estimator/$m.olean" \
+        --root=/est \
+        -o "$out/FormalLWEestimator/Estimator/$m.olean" \
         -c "$out/$m.c" \
-        "/fp/FormalProof4FHE/LWE/Estimator/$m.lean"
+        "/est/FormalLWEestimator/Estimator/$m.lean"
     done
     LEAN_PATH="$out" lean "${opts[@]}" \
       --root=/est \
@@ -74,10 +73,9 @@ if [[ "${needs_build}" == true ]]; then
     leanc -O2 "$out"/*.c -o "$out/lwe-estimate"
   '
   if command -v lean >/dev/null 2>&1; then
-    bash -c "${build_cmd//\/fp/${FP_ROOT}}"
+    bash -c "${build_cmd//\/est/${ROOT}}"
   else
     singularity exec --userns --cleanenv \
-      --bind "${FP_ROOT}:/fp" \
       --bind "${ROOT}:/est" \
       --pwd /est \
       "${IMAGE}" bash -c "${build_cmd}"
@@ -92,27 +90,62 @@ if [[ "${1:-}" == "--verify-cert" ]]; then
   LAKE_HASH_FILE="${BIN_DIR}/.lake_env_hash"
   LEAN_PATH_CACHE="${BIN_DIR}/.lean_path"
   LAKE_INPUTS=()
-  for f in "${FP_ROOT}/lean-toolchain" "${FP_ROOT}/lake-manifest.json" "${FP_ROOT}/lakefile.toml" "${FP_ROOT}/lakefile.lean"; do
+  for f in "${ROOT}/lean-toolchain" "${ROOT}/lake-manifest.json" "${ROOT}/lakefile.toml" "${ROOT}/lakefile.lean"; do
     [[ -f "$f" ]] && LAKE_INPUTS+=("$f")
   done
   LAKE_HASH=$(sha256sum "${LAKE_INPUTS[@]}" | sha256sum | awk '{print $1}')
-  if [[ ! -f "${LEAN_PATH_CACHE}" ]] || [[ ! -f "${LAKE_HASH_FILE}" ]] || [[ "$(cat "${LAKE_HASH_FILE}")" != "${LAKE_HASH}" ]]; then
-    CACHED_LP=$(singularity exec --userns --cleanenv \
-      --bind "${FP_ROOT}:/workspace" \
-      --pwd /workspace \
-      "${IMAGE}" lake env printenv LEAN_PATH)
-    printf '%s\n' "${CACHED_LP}" > "${LEAN_PATH_CACHE}"
-    printf '%s\n' "${LAKE_HASH}" > "${LAKE_HASH_FILE}"
+
+  if command -v lean >/dev/null 2>&1 && command -v lake >/dev/null 2>&1; then
+    if [[ ! -f "${LEAN_PATH_CACHE}" ]] || [[ ! -f "${LAKE_HASH_FILE}" ]] || [[ "$(cat "${LAKE_HASH_FILE}")" != "${LAKE_HASH}" ]]; then
+      CACHED_LP=$(cd "${ROOT}" && lake env printenv LEAN_PATH)
+      printf '%s\n' "${CACHED_LP}" > "${LEAN_PATH_CACHE}"
+      printf '%s\n' "${LAKE_HASH}" > "${LAKE_HASH_FILE}"
+    else
+      CACHED_LP=$(cat "${LEAN_PATH_CACHE}")
+    fi
+    LEAN_PATH="${CACHED_LP}" lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true "${cert_file}"
+    exit $?
   else
-    CACHED_LP=$(cat "${LEAN_PATH_CACHE}")
+    if [[ ! -f "${LEAN_PATH_CACHE}" ]] || [[ ! -f "${LAKE_HASH_FILE}" ]] || [[ "$(cat "${LAKE_HASH_FILE}")" != "${LAKE_HASH}" ]]; then
+      CACHED_LP=$(singularity exec --userns --cleanenv \
+        --bind "${ROOT}:/workspace" \
+        --pwd /workspace \
+        "${IMAGE}" lake env printenv LEAN_PATH)
+      printf '%s\n' "${CACHED_LP}" > "${LEAN_PATH_CACHE}"
+      printf '%s\n' "${LAKE_HASH}" > "${LAKE_HASH_FILE}"
+    else
+      CACHED_LP=$(cat "${LEAN_PATH_CACHE}")
+    fi
+    # Handle both absolute and workspace-relative paths cleanly inside the container
+    case "${cert_file}" in
+      "${ROOT}"/*)
+        container_cert="/workspace/${cert_file#${ROOT}/}"
+        singularity exec --userns --cleanenv \
+          --bind "${ROOT}:/workspace" \
+          --pwd /workspace \
+          --env "LEAN_PATH=${CACHED_LP}" \
+          "${IMAGE}" lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true "${container_cert}"
+        ;;
+      /*)
+        cert_dir=$(dirname -- "${cert_file}")
+        cert_base=$(basename -- "${cert_file}")
+        singularity exec --userns --cleanenv \
+          --bind "${ROOT}:/workspace" \
+          --bind "${cert_dir}:/certdir" \
+          --pwd /workspace \
+          --env "LEAN_PATH=${CACHED_LP}" \
+          "${IMAGE}" lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true "/certdir/${cert_base}"
+        ;;
+      *)
+        singularity exec --userns --cleanenv \
+          --bind "${ROOT}:/workspace" \
+          --pwd /workspace \
+          --env "LEAN_PATH=${CACHED_LP}" \
+          "${IMAGE}" lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true "/workspace/${cert_file}"
+        ;;
+    esac
+    exit $?
   fi
-  singularity exec --userns --cleanenv \
-    --bind "${FP_ROOT}:/workspace" \
-    --bind "${ROOT}:/est" \
-    --pwd /workspace \
-    --env "LEAN_PATH=${CACHED_LP}" \
-    "${IMAGE}" lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true "/est/${cert_file}"
-  exit $?
 fi
 
 exec "${BIN}" "$@"
