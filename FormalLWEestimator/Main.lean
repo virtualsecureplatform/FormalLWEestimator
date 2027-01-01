@@ -46,11 +46,15 @@ Usage:
   lwe-estimate certify-provable-dual <scheme | custom-flags> --bits <B> [--model <model>] [--max-beta <M>] [--general] [--classic] [--unbounded] [--small-secret-mod <p>] [--emit-cert <path.lean>]
   lwe-estimate certify-provable-primal <scheme | custom-flags> --bits <B> [--model <model>] [--emit-cert <path.lean>]
   lwe-estimate certify-lwr         <lwr-scheme | custom-flags> --bits <B> [--lwr-mode <mode>] [--model <model>] [--max-beta <M>] [--renyi] [--unbounded] [--with-twostep] [--d4f] [--emit-cert <path.lean>]
-  lwe-estimate certify-ntru        <ntru-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--with-hybrid] [--with-mitm] [--quantum] [--emit-cert <path.lean>]
+  lwe-estimate certify-ntru        <ntru-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--with-hybrid] [--mitm-hybrid] [--with-babai] [--with-mitm] [--quantum] [--emit-cert <path.lean>]
   lwe-estimate certify-sis         <sis-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--lgsa] [--with-wagner] [--with-split-sieve] [--no-d4f] [--quantum] [--unbounded-m] [--emit-cert <path.lean>]
-  lwe-estimate certify-lpn         <lpn-scheme | custom-flags> --bits <B> [--quantum] [--prec <P>] [--no-sd2] [--no-isd] [--with-covering-bkw] [--with-rep-safe] [--ell-max <E>] [--emit-cert <path.lean>] [--json]
+  lwe-estimate certify-lpn         <lpn-scheme | custom-flags> --bits <B> [--quantum] [--prec <P>] [--no-sd2] [--no-isd] [--with-covering-bkw] [--with-rep-safe] [--ell-max <E>] [--tail-bits <B_tail>] [--weight-floor <t0>] [--emit-cert <path.lean>] [--json]
   lwe-estimate certify-hybrid-lwe-lpn --lwe-bits <B1> --lpn-bits <B2> --k-bits <k> --bits <B> [--hedged] [--w-bits <W>] [--lwe-scheme <S>] [--lpn-scheme <P>] [--model <model>] [--quantum] [--prec <P>] [--emit-cert <path.lean>] [--json]
   lwe-estimate certify-cheap-sampler  --src-bits <B0> --bits <B> --n <nSrc> --m <m> --j <J> --nu <r> [--sigma <r> --tail-bound <B_cut> | --L <r> --beta <r> --theta <r>] [--prec <P>] [--emit-cert <path.lean>] [--json]
+  lwe-estimate certify-other-law      --src-bits <B0> --log2-kl <L> --bits <B> --n <nSrc> --rho <rho> [--prec <P>] [--emit-cert <path.lean>] [--json]
+  lwe-estimate certify-leaky-error    --src-bits <B0> --bits <B> --n <n> --q <q> --k-leaks <k> [--prec <P>] [--emit-cert <path.lean>] [--json]
+  lwe-estimate certify-primal-dual    --src-bits <B0> --bits <B> --n <n> --r <r> --p <p> [--e <e>] [--prec <P>] [--emit-cert <path.lean>] [--json]
+  lwe-estimate certify-exact-to-regular --src-bits <B0> --bits <B> --n <n> --t <t> --block-len <B_len> --alpha <alpha> [--field] [--emit-cert <path.lean>] [--json]
   lwe-estimate find-params  <max-logq|min-n|min-h|lwr-max-p|lwr-min-n|ntru-max-q|ntru-min-n|sis-max-bound|sis-min-n|lpn-min-n|lpn-min-noise> <scheme | custom-flags> --bits <B> [--model <model>] [--tight] [--certify] [--emit-cert <path.lean>] [--lwr-mode <mode>] [--simulator <sim>] [--provable] [--lgsa] [--unbounded-m] [--max-mem <bits>] [--quantum] [--json]
 
 Custom parameter flags (instead of or overriding a named scheme):
@@ -89,6 +93,8 @@ Custom parameter flags (instead of or overriding a named scheme):
   --provable              Use GH-free & GSA-free Blichfeldt–Stirling / Mordell certifier (certify-ntru / certify-sis ℓ₂ & ℓ_∞)
   --lgsa                  Use Dilithium LGSA q-ary plateau certifier on ℓ_∞ SIS (certify-sis / find-params sis-*)
   --with-mitm             Include kernel-certified NTRU secret-support & May21 Rep-0 MITM check (certify-ntru)
+  --mitm-hybrid           Use Odlyzko/MITM guessScale=1/2 in classical NTRU Hybrid & Babai certifiers (certify-ntru)
+  --with-babai            Include kernel-certified NTRU Babai Nearest-Plane (η=1) hybrid check (certify-ntru)
   --with-wagner           Include kernel-certified Wagner-SIS_∞ check on ℓ_∞ SIS (certify-sis)
   --with-split-sieve      Include kernel-certified Ramakrishna Split-Sieve check on ℓ_∞ SIS (certify-sis)
   --no-d4f                Disable d4f in Split-Sieve certification (certify-sis --with-split-sieve)
@@ -102,6 +108,17 @@ Custom parameter flags (instead of or overriding a named scheme):
   --with-covering-bkw     Include covering-code BKW certifier (∀ a, b, ρ ≥ 0) in certify-lpn
   --with-rep-safe         Include representation-safe universal ISD certifier (∀ p, ℓ ≤ ellMax) in certify-lpn
   --ell-max <E>           Window bound ℓ_max for --with-rep-safe (default: 64)
+  --tail-bits <B_tail>    Certify binomial lower-tail weight floor Pr[W ≤ t₀] ≤ 2^{-B_tail} + Prange/ISD (certify-lpn)
+  --weight-floor <t0>     Explicit weight floor t₀ for --tail-bits (default: auto tightest certified floor)
+  --log2-kl <L>           Upper bound log₂(K·L) on Rényi-2 divergence product for certify-other-law
+  --rho <rho>             Local-ring residue field size ρ ≥ 2 for certify-other-law
+  --k-leaks <k>           Number of leaked linear error equations k for certify-leaky-error
+  --r <r>                 Number of parity-check rows r ≥ 11 for certify-primal-dual
+  --e <e>                 Prime-power exponent e ≥ 1 for ZMod (p^e) in certify-primal-dual (default: 1)
+  --t <t>                 Source exact Hamming weight t for certify-exact-to-regular (LWYY24 Thm 2)
+  --block-len <B_len>     Source block length B ≥ 1 for certify-exact-to-regular
+  --alpha <alpha>         Regularity expansion factor α ≥ 2 for certify-exact-to-regular
+  --field                 Emit general finite-field [Field F] theorem (default: ZMod 2) in certify-exact-to-regular
   --lwe-bits <B1>         Source LWE security bits for certify-hybrid-lwe-lpn
   --lpn-bits <B2>         Source binary LPN security bits for certify-hybrid-lwe-lpn
   --k-bits <k>            Number of binary LPN layers k for certify-hybrid-lwe-lpn (000063 Thm 6.1 / LWYY24 Thm 5)
@@ -374,6 +391,20 @@ private structure ParsedOpts where
   lpnWithCoveringBKW : Bool := false
   lpnWithRepSafe : Bool := false
   lpnEllMax : Nat := 64
+  lpnTailBitsOpt : Option Rat := none
+  lpnWeightFloorOpt : Option Nat := none
+  ntruMitmHybrid : Bool := false
+  ntruWithBabai : Bool := false
+  log2KLOpt : Option Rat := none
+  rhoOpt : Option Nat := none
+  kLeaksOpt : Option Nat := none
+  rDualOpt : Option Nat := none
+  pPrimeOpt : Option Nat := none
+  eExpOpt : Option Nat := none
+  tWeightOpt : Option Nat := none
+  blockLenOpt : Option Nat := none
+  alphaOpt : Option Nat := none
+  exactToRegField : Bool := false
   certPrecOpt : Option Nat := none
   lweBitsOpt : Option Rat := none
   lpnBitsOpt : Option Rat := none
@@ -480,7 +511,8 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
     match parseNatPow val with
     | some p => parseFlags rest { acc with
         lwrParams := { acc.lwrParams with p },
-        hasLWRParams := true }
+        pPrimeOpt := some p,
+        hasLWRParams := true, hasParams := true }
     | none => .error s!"Invalid --p value: {val}"
   | "--offset" :: val :: rest =>
     if val.toLower == "floor" then
@@ -701,6 +733,10 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
     parseFlags rest { acc with useLGSA := true }
   | "--with-mitm" :: rest =>
     parseFlags rest { acc with withMITM := true }
+  | "--mitm-hybrid" :: rest =>
+    parseFlags rest { acc with ntruMitmHybrid := true }
+  | "--with-babai" :: rest =>
+    parseFlags rest { acc with ntruWithBabai := true }
   | "--with-wagner" :: rest =>
     parseFlags rest { acc with withWagner := true }
   | "--with-split-sieve" :: rest =>
@@ -803,6 +839,48 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
     match val.toNat? with
     | some e => parseFlags rest { acc with lpnEllMax := e }
     | none => .error s!"Invalid --ell-max value: {val}"
+  | "--tail-bits" :: val :: rest =>
+    match parseRatStr val with
+    | some b => parseFlags rest { acc with lpnTailBitsOpt := some b }
+    | none => .error s!"Invalid --tail-bits value: {val}"
+  | "--weight-floor" :: val :: rest =>
+    match val.toNat? with
+    | some t0 => parseFlags rest { acc with lpnWeightFloorOpt := some t0 }
+    | none => .error s!"Invalid --weight-floor value: {val}"
+  | "--log2-kl" :: val :: rest =>
+    match parseRatStr val with
+    | some r => parseFlags rest { acc with log2KLOpt := some r, hasParams := true }
+    | none => .error s!"Invalid --log2-kl value: {val}"
+  | "--rho" :: val :: rest =>
+    match parseNatPow val with
+    | some r => parseFlags rest { acc with rhoOpt := some r, hasParams := true }
+    | none => .error s!"Invalid --rho value: {val}"
+  | "--k-leaks" :: val :: rest =>
+    match val.toNat? with
+    | some k => parseFlags rest { acc with kLeaksOpt := some k, hasParams := true }
+    | none => .error s!"Invalid --k-leaks value: {val}"
+  | "--r" :: val :: rest =>
+    match parseNatPow val with
+    | some r => parseFlags rest { acc with rDualOpt := some r, hasParams := true }
+    | none => .error s!"Invalid --r value: {val}"
+  | "--e" :: val :: rest =>
+    match val.toNat? with
+    | some e => parseFlags rest { acc with eExpOpt := some e, hasParams := true }
+    | none => .error s!"Invalid --e value: {val}"
+  | "--t" :: val :: rest =>
+    match parseNatPow val with
+    | some t => parseFlags rest { acc with tWeightOpt := some t, hasParams := true }
+    | none => .error s!"Invalid --t value: {val}"
+  | "--block-len" :: val :: rest =>
+    match parseNatPow val with
+    | some b => parseFlags rest { acc with blockLenOpt := some b, hasParams := true }
+    | none => .error s!"Invalid --block-len value: {val}"
+  | "--alpha" :: val :: rest =>
+    match val.toNat? with
+    | some a => parseFlags rest { acc with alphaOpt := some a, hasParams := true }
+    | none => .error s!"Invalid --alpha value: {val}"
+  | "--field" :: rest =>
+    parseFlags rest { acc with exactToRegField := true }
   | "--hedged" :: rest =>
     parseFlags rest { acc with hybridHedged := true }
   | "--w-bits" :: val :: rest =>
@@ -1285,10 +1363,26 @@ def runCLI (args : List String) : IO UInt32 := do
         let okBKW := !incBKW || LPN.certifyLPNBKWUnbounded p bits opts.quantum prec
         let okCovBKW := !incCovBKW || LPN.certifyLPNCoveringBKWUnbounded p bits opts.quantum prec
         let okSD2 := !incSD2 || LPN.certifySD2Unbounded p bits opts.quantum sd2Prec
-        let allOk := okInfo && okPrange && okISD && okRepSafe && okBKW && okCovBKW && okSD2
+        let rwBinomOpt := LPN.randomWeightBinomParams p
+        let rwT0Opt : Option Nat :=
+          match opts.lpnTailBitsOpt, rwBinomOpt with
+          | some tailBits, some _ =>
+            match opts.lpnWeightFloorOpt with
+            | some t0 => some t0
+            | none => LPN.findCertifiedWeightFloorForParams p tailBits prec
+          | _, _ => none
+        let okTail : Bool :=
+          match opts.lpnTailBitsOpt with
+          | none => true
+          | some tailBits =>
+            match rwT0Opt with
+            | some t0 => LPN.certifyRandomWeightLPN p t0 bits tailBits opts.quantum incISD incRepSafe ellMax prec
+            | none => false
+        let allOk := okInfo && okPrange && okISD && okRepSafe && okBKW && okCovBKW && okSD2 && okTail
         let mStr := if p.m == 0 then "∞" else toString p.m
         if opts.jsonOutput then
-          IO.println ("{" ++ s!"\"tag\": \"{jsonEscape p.tag}\", \"n\": {p.n}, \"m\": {if p.m == 0 then "null" else toString p.m}, \"target_bits\": {Interval.formatRat bits 2}, \"quantum\": {opts.quantum}, \"info\": {okInfo}, \"prange\": {okPrange}, \"isd\": {okISD}, \"rep_safe_isd\": {okRepSafe}, \"bkw\": {okBKW}, \"covering_bkw\": {okCovBKW}, \"sd2\": {okSD2}, \"certified\": {allOk}" ++ "}")
+          let t0Json := match rwT0Opt with | some t0 => toString t0 | none => "null"
+          IO.println ("{" ++ s!"\"tag\": \"{jsonEscape p.tag}\", \"n\": {p.n}, \"m\": {if p.m == 0 then "null" else toString p.m}, \"target_bits\": {Interval.formatRat bits 2}, \"quantum\": {opts.quantum}, \"info\": {okInfo}, \"prange\": {okPrange}, \"isd\": {okISD}, \"rep_safe_isd\": {okRepSafe}, \"bkw\": {okBKW}, \"covering_bkw\": {okCovBKW}, \"sd2\": {okSD2}, \"random_weight\": {okTail}, \"weight_floor\": {t0Json}, \"certified\": {allOk}" ++ "}")
         else
           let qTag := if opts.quantum then "QUANTUM UNBOUNDED" else "UNBOUNDED"
           IO.println s!"{qTag} LPN Certified Check (≥ 2^{Interval.formatRat bits 2}, prec={prec}):"
@@ -1300,11 +1394,21 @@ def runCLI (args : List String) : IO UInt32 := do
           if incBKW then IO.println s!"  LPN-BKW      : {if okBKW then "PASS (unbounded ∀ a ≥ 0, ∀ b ≥ 1)" else "FAIL"}"
           if incCovBKW then IO.println s!"  Covering BKW : {if okCovBKW then "PASS (unbounded ∀ a, b, ∀ ρ ≥ 0)" else "FAIL"}"
           if incSD2 then IO.println s!"  SD 2.0       : {if okSD2 then s!"PASS (unbounded ∀ u ≤ kEff, ∀ w ≥ 1, prec={sd2Prec})" else "FAIL"}"
+          match opts.lpnTailBitsOpt with
+          | none => pure ()
+          | some tailBits =>
+            match rwBinomOpt, rwT0Opt with
+            | some (bigN, tauBin), some t0 =>
+              IO.println s!"  Random-Weight: {if okTail then s!"PASS (Bin({bigN}, {Interval.formatRat tauBin 4}), t0={t0}, Pr[W ≤ {t0}] ≤ 2^-{Interval.formatRat tailBits 2} + Prange/ISD)" else s!"FAIL (Bin({bigN}, {Interval.formatRat tauBin 4}), t0={t0})"}"
+            | some (bigN, tauBin), none =>
+              IO.println s!"  Random-Weight: FAIL (Bin({bigN}, {Interval.formatRat tauBin 4}): no weight floor clears tail ≤ 2^-{Interval.formatRat tailBits 2})"
+            | none, _ =>
+              IO.println "  Random-Weight: FAIL (instance has no finite random-weight binomial model)"
           IO.println s!"  Status       : {if allOk then "CERTIFIED UNBOUNDED (PASS)" else "REJECTED"}"
         if allOk then
           match opts.emitCertPath with
           | some path =>
-            let src := Certificate.emitLPNUnboundedCertificate p bits opts.quantum incInfo incPrange incISD incBKW incSD2 prec incCovBKW incRepSafe ellMax
+            let src := Certificate.emitLPNUnboundedCertificate p bits opts.quantum incInfo incPrange incISD incBKW incSD2 prec incCovBKW incRepSafe ellMax opts.lpnTailBitsOpt rwT0Opt
             IO.FS.writeFile path src
             if !opts.jsonOutput then IO.println s!"  Certificate  : wrote {path}"
           | none => pure ()
@@ -1437,6 +1541,153 @@ def runCLI (args : List String) : IO UInt32 := do
       | _, _, _, _ =>
         IO.eprintln "Error: certify-cheap-sampler requires --src-bits <B0> --bits <B> --n <n> --m <m> --j <J> --nu <r>"
         return 1
+  | "certify-other-law" :: rest =>
+    match parseFlags rest {} with
+    | .error e => IO.eprintln s!"Error: {e}"; return 1
+    | .ok opts =>
+      match opts.srcBitsOpt, opts.log2KLOpt, opts.targetBits, opts.rhoOpt with
+      | some srcBits, some log2KL, some bits, some rho =>
+        let nSrc := opts.params.n
+        let prec := opts.certPrecOpt.getD 16
+        let ok := LPNReductions.certifyOtherLawSecurity srcBits log2KL bits nSrc rho prec
+        let achieved := LPNReductions.translateOtherLawBits srcBits log2KL nSrc rho prec
+        if opts.jsonOutput then
+          IO.println ("{" ++ s!"\"n_src\": {nSrc}, \"n_tgt\": {nSrc + 2}, \"rho\": {rho}, \"src_bits\": {Interval.formatRat srcBits 2}, \"log2_kl\": {Interval.formatRat log2KL 4}, \"target_bits\": {Interval.formatRat bits 2}, \"achieved_bits\": {Interval.formatRat achieved 4}, \"certified\": {ok}" ++ "}")
+        else
+          IO.println s!"CLOSED OtherLaw Rényi-2 Decision Transfer Check (000063 Thm 6.4 + Lemma 6.2(a), ≥ 2^{Interval.formatRat bits 2}):"
+          IO.println s!"  Parameters   : nSrc={nSrc} (nTgt={nSrc + 2}), rho={rho}, srcBits={Interval.formatRat srcBits 2}, log2(K·L) ≤ {Interval.formatRat log2KL 4}"
+          IO.println s!"  Achieved LB  : ≥ 2^{Interval.formatRat achieved 4}"
+          IO.println s!"  Status       : {if ok then "CERTIFIED UNBOUNDED (PASS)" else "REJECTED"}"
+        if ok then
+          match opts.emitCertPath with
+          | some path =>
+            let src := Certificate.emitOtherLawCertificate srcBits log2KL bits nSrc rho prec
+            IO.FS.writeFile path src
+            if !opts.jsonOutput then IO.println s!"  Certificate  : wrote {path}"
+          | none => pure ()
+          return 0
+        else
+          return 2
+      | _, _, _, _ =>
+        IO.eprintln "Error: certify-other-law requires --src-bits <B0> --log2-kl <L> --bits <B> --n <nSrc> --rho <rho>"
+        return 1
+  | "certify-leaky-error" :: rest =>
+    match parseFlags rest {} with
+    | .error e => IO.eprintln s!"Error: {e}"; return 1
+    | .ok opts =>
+      match opts.srcBitsOpt, opts.targetBits, opts.kLeaksOpt with
+      | some srcBits, some bits, some kLeaks =>
+        let nVal := opts.params.n
+        let qVal := opts.params.q
+        let prec := opts.certPrecOpt.getD 16
+        let ok := LPNReductions.certifyLeakySecurityFull srcBits bits nVal qVal kLeaks prec
+        let achieved := LPNReductions.translateErrorLeakFullBits srcBits nVal qVal kLeaks prec
+        if opts.jsonOutput then
+          IO.println ("{" ++ s!"\"n\": {nVal}, \"q\": {qVal}, \"k_leaks\": {kLeaks}, \"src_bits\": {Interval.formatRat srcBits 2}, \"target_bits\": {Interval.formatRat bits 2}, \"achieved_bits\": {Interval.formatRat achieved 4}, \"certified\": {ok}" ++ "}")
+        else
+          IO.println s!"CLOSED Leaky Error Equations Check (000063 Thm 5.2 NoiseHints over F_{qVal}, ≥ 2^{Interval.formatRat bits 2}):"
+          IO.println s!"  Parameters   : n={nVal}, q={qVal}, kLeaks={kLeaks}, srcBits={Interval.formatRat srcBits 2}"
+          IO.println s!"  Achieved LB  : ≥ 2^{Interval.formatRat achieved 4}"
+          IO.println s!"  Status       : {if ok then "CERTIFIED UNBOUNDED (PASS)" else "REJECTED"}"
+        if ok then
+          match opts.emitCertPath with
+          | some path =>
+            let src := Certificate.emitLeakyErrorCertificate srcBits bits nVal qVal kLeaks prec
+            IO.FS.writeFile path src
+            if !opts.jsonOutput then IO.println s!"  Certificate  : wrote {path}"
+          | none => pure ()
+          return 0
+        else
+          return 2
+      | _, _, _ =>
+        IO.eprintln "Error: certify-leaky-error requires --src-bits <B0> --bits <B> --n <n> --q <q> --k-leaks <k>"
+        return 1
+  | "certify-primal-dual" :: rest =>
+    match parseFlags rest {} with
+    | .error e => IO.eprintln s!"Error: {e}"; return 1
+    | .ok opts =>
+      match opts.srcBitsOpt, opts.targetBits, opts.rDualOpt, opts.pPrimeOpt with
+      | some srcBits, some bits, some rVal, some pVal =>
+        let nVal := opts.params.n
+        let eVal := opts.eExpOpt.getD 1
+        let prec := opts.certPrecOpt.getD 16
+        let isPrimeP : Bool :=
+          if pVal < 2 then false
+          else if pVal == 2 then true
+          else if pVal % 2 == 0 then false
+          else
+            let rec checkOdd (d : Nat) (fuel : Nat) : Bool :=
+              match fuel with
+              | 0 => true
+              | f + 1 =>
+                if d * d > pVal then true
+                else if pVal % d == 0 then false
+                else checkOdd (d + 2) f
+            checkOdd 3 (Nat.sqrt pVal + 1)
+        let ok := isPrimeP && eVal ≥ 1 &&
+          LPNReductions.certifyPrimalToDualSecurity srcBits bits nVal rVal pVal prec
+        let achieved :=
+          if isPrimeP && eVal ≥ 1 then
+            LPNReductions.translatePrimalToDualBits srcBits nVal rVal pVal prec
+          else 0
+        if opts.jsonOutput then
+          IO.println ("{" ++ s!"\"n\": {nVal}, \"r\": {rVal}, \"m\": {nVal + rVal}, \"p\": {pVal}, \"e\": {eVal}, \"p_prime\": {isPrimeP}, \"src_bits\": {Interval.formatRat srcBits 2}, \"target_bits\": {Interval.formatRat bits 2}, \"achieved_bits\": {Interval.formatRat achieved 4}, \"certified\": {ok}" ++ "}")
+        else
+          IO.println s!"CLOSED Primal ↔ Dual Local-Ring Check (000063 Thm 4.4 over ZMod ({pVal}^{eVal}), ≥ 2^{Interval.formatRat bits 2}):"
+          IO.println s!"  Parameters   : n={nVal}, r={rVal} (m={nVal + rVal}), p={pVal} (prime={isPrimeP}), e={eVal}, srcBits={Interval.formatRat srcBits 2}"
+          IO.println s!"  Achieved LB  : ≥ 2^{Interval.formatRat achieved 4}"
+          IO.println s!"  Status       : {if ok then "CERTIFIED UNBOUNDED (PASS)" else "REJECTED"}"
+        if ok then
+          match opts.emitCertPath with
+          | some path =>
+            let src := Certificate.emitPrimalDualCertificate srcBits bits nVal rVal pVal eVal prec
+            IO.FS.writeFile path src
+            if !opts.jsonOutput then IO.println s!"  Certificate  : wrote {path}"
+          | none => pure ()
+          return 0
+        else
+          return 2
+      | _, _, _, _ =>
+        IO.eprintln "Error: certify-primal-dual requires --src-bits <B0> --bits <B> --n <n> --r <r> --p <p> [--e <e>]"
+        return 1
+  | "certify-exact-to-regular" :: rest =>
+    match parseFlags rest {} with
+    | .error e => IO.eprintln s!"Error: {e}"; return 1
+    | .ok opts =>
+      match opts.srcBitsOpt, opts.targetBits, opts.tWeightOpt, opts.blockLenOpt, opts.alphaOpt with
+      | some srcBits, some bits, some tVal, some blockLen, some alphaVal =>
+        let nVal := opts.params.n
+        let zmod2 := !opts.exactToRegField
+        let ok := blockLen ≥ 1 &&
+          LPNReductions.certifyExactToRegularLPNSecurity srcBits bits tVal alphaVal
+        let achieved :=
+          if blockLen ≥ 1 then
+            LPNReductions.translateExactToRegularLPNBits srcBits tVal alphaVal
+          else 0
+        let nTgt := nVal + alphaVal * tVal
+        let mSrc := (alphaVal * tVal) * blockLen
+        let mTgt := (alphaVal * tVal) * (blockLen + 1)
+        let ringTag := if zmod2 then "ZMod 2" else "general finite field F"
+        if opts.jsonOutput then
+          IO.println ("{" ++ s!"\"n\": {nVal}, \"n_tgt\": {nTgt}, \"m_src\": {mSrc}, \"m_tgt\": {mTgt}, \"t\": {tVal}, \"t_tgt\": {alphaVal * tVal}, \"block_len\": {blockLen}, \"alpha\": {alphaVal}, \"zmod2\": {zmod2}, \"src_bits\": {Interval.formatRat srcBits 2}, \"target_bits\": {Interval.formatRat bits 2}, \"achieved_bits\": {Interval.formatRat achieved 4}, \"certified\": {ok}" ++ "}")
+        else
+          IO.println s!"CLOSED Exact-to-Regular LPN Check (LWYY24 Thm 2 over {ringTag}, ≥ 2^{Interval.formatRat bits 2}):"
+          IO.println s!"  Parameters   : n={nVal} → n'={nTgt}, m={mSrc} → m'={mTgt}, t={tVal} → t'={alphaVal * tVal}, B={blockLen}, α={alphaVal}"
+          IO.println s!"  Achieved LB  : ≥ 2^{Interval.formatRat achieved 4} (srcBits={Interval.formatRat srcBits 2}, loss t/α={if alphaVal == 0 then "∞" else Interval.formatRat ((tVal : Rat) / (alphaVal : Rat)) 2}b)"
+          IO.println s!"  Status       : {if ok then "CERTIFIED UNBOUNDED (PASS)" else "REJECTED"}"
+        if ok then
+          match opts.emitCertPath with
+          | some path =>
+            let src := Certificate.emitExactToRegularLPNCertificate srcBits bits nVal tVal blockLen alphaVal zmod2
+            IO.FS.writeFile path src
+            if !opts.jsonOutput then IO.println s!"  Certificate  : wrote {path}"
+          | none => pure ()
+          return 0
+        else
+          return 2
+      | _, _, _, _, _ =>
+        IO.eprintln "Error: certify-exact-to-regular requires --src-bits <B0> --bits <B> --n <n> --t <t> --block-len <B_len> --alpha <alpha>"
+        return 1
   | "ntru" :: subcmd :: rest =>
     match parseFlags rest {} with
     | .error e => IO.eprintln s!"Error: {e}"; return 1
@@ -1554,7 +1805,7 @@ def runCLI (args : List String) : IO UInt32 := do
         let pNorm := p.normalize certPrec
         let rawH : Rat := pNorm.xs.jointMinEntropyBits pNorm.n certPrec
         let hSplitBits : Rat := rawH
-        let guessScale : Rat := if qEff then 1 / 2 else 1
+        let guessScale : Rat := if qEff || opts.ntruMitmHybrid then 1 / 2 else 1
         let ampScale : Rat := if qEff then 1 / 2 else 1
         let useRingRot : Bool := p.ntruType != .matrix
         let okHyb : Bool :=
@@ -1562,6 +1813,11 @@ def runCLI (args : List String) : IO UInt32 := do
           else okPre && rawH > 0 &&
             (NTRU.certifyHybridUnbounded p mEff bits hSplitBits guessScale useRingRot 16 16 16 certPrec ampScale ||
              NTRU.certifyHybridUnbounded p mEff bits hSplitBits guessScale useRingRot 8 16 16 certPrec ampScale)
+        let okBabai : Bool :=
+          if !opts.ntruWithBabai then true
+          else okPre && rawH > 0 &&
+            (NTRU.certifyBabaiHybridUnbounded p mEff bits hSplitBits guessScale useRingRot 16 16 certPrec ampScale ||
+             NTRU.certifyBabaiHybridUnbounded p mEff bits hSplitBits guessScale useRingRot 8 16 certPrec ampScale)
         let okMitm : Bool :=
           if !opts.withMITM then true
           else NTRU.certifyMITMAndSupportUnbounded p bits qEff certPrec
@@ -1572,14 +1828,16 @@ def runCLI (args : List String) : IO UInt32 := do
           IO.println s!"  Precompute   : {if okPre then "PASS" else "FAIL"}"
           IO.println s!"  Provable uSVP: {if okProv then "PASS (GH-free & GSA-free ∀ β ≥ 2, ∀ d ∈ [max n β, 2n])" else "FAIL"}"
           if opts.withHybrid then
-            IO.println s!"  NTRU Hybrid  : {if okHyb then s!"PASS (unbounded ∀ ζ ≤ n, H_∞ ≥ {Interval.formatRat hSplitBits 3}b, rot={useRingRot}, quantum={qEff})" else "FAIL"}"
+            IO.println s!"  NTRU Hybrid  : {if okHyb then s!"PASS (unbounded ∀ ζ ≤ n, H_∞ ≥ {Interval.formatRat hSplitBits 3}b, guessScale={Interval.formatRat guessScale 2}, rot={useRingRot}, quantum={qEff})" else "FAIL"}"
+          if opts.ntruWithBabai then
+            IO.println s!"  NTRU Babai   : {if okBabai then s!"PASS (unbounded η=1 Babai ∀ ζ ≤ n, H_∞ ≥ {Interval.formatRat hSplitBits 3}b, guessScale={Interval.formatRat guessScale 2}, rot={useRingRot}, quantum={qEff})" else "FAIL"}"
           if opts.withMITM then
             IO.println s!"  NTRU MITM/Sup: {if okMitm then s!"PASS (exact support + May21 Rep-0, quantum={qEff})" else "FAIL"}"
-          if okProv && okHyb && okMitm then
+          if okProv && okHyb && okBabai && okMitm then
             IO.println "  Status       : CERTIFIED UNBOUNDED (PASS)"
             match opts.emitCertPath with
             | some path =>
-              let src := Certificate.emitNTRUUnboundedCertificate p mEff bits true false false 16 certPrec opts.withHybrid opts.withMITM qEff
+              let src := Certificate.emitNTRUUnboundedCertificate p mEff bits true false false 16 certPrec opts.withHybrid opts.withMITM qEff opts.ntruMitmHybrid opts.ntruWithBabai
               IO.FS.writeFile path src
               IO.println s!"  Certificate  : wrote {path}"
             | none => pure ()
@@ -1599,14 +1857,16 @@ def runCLI (args : List String) : IO UInt32 := do
           IO.println s!"  NTRU BDD     : {if okBdd then "PASS (unbounded ∀ β ≥ 2, ∀ η ≥ 2, ∀ d)" else "FAIL"}"
           IO.println s!"  NTRU DSD     : {if okDsd then s!"PASS (unbounded {p.ntruType.name} ∀ β ∈ [2, 2n], ∀ k ∈ [1, n])" else "SKIP/BELOW"}"
           if opts.withHybrid then
-            IO.println s!"  NTRU Hybrid  : {if okHyb then s!"PASS (unbounded ∀ ζ ≤ n, H_∞ ≥ {Interval.formatRat hSplitBits 3}b, rot={useRingRot}, quantum={qEff})" else "FAIL"}"
+            IO.println s!"  NTRU Hybrid  : {if okHyb then s!"PASS (unbounded ∀ ζ ≤ n, H_∞ ≥ {Interval.formatRat hSplitBits 3}b, guessScale={Interval.formatRat guessScale 2}, rot={useRingRot}, quantum={qEff})" else "FAIL"}"
+          if opts.ntruWithBabai then
+            IO.println s!"  NTRU Babai   : {if okBabai then s!"PASS (unbounded η=1 Babai ∀ ζ ≤ n, H_∞ ≥ {Interval.formatRat hSplitBits 3}b, guessScale={Interval.formatRat guessScale 2}, rot={useRingRot}, quantum={qEff})" else "FAIL"}"
           if opts.withMITM then
             IO.println s!"  NTRU MITM/Sup: {if okMitm then s!"PASS (exact support + May21 Rep-0, quantum={qEff})" else "FAIL"}"
-          if okPre && okUsvp && okBdd && okHyb && okMitm then
+          if okPre && okUsvp && okBdd && okHyb && okBabai && okMitm then
             IO.println "  Status       : CERTIFIED UNBOUNDED (PASS)"
             match opts.emitCertPath with
             | some path =>
-              let src := Certificate.emitNTRUUnboundedCertificate p mEff bits false true okDsd 16 certPrec opts.withHybrid opts.withMITM qEff
+              let src := Certificate.emitNTRUUnboundedCertificate p mEff bits false true okDsd 16 certPrec opts.withHybrid opts.withMITM qEff opts.ntruMitmHybrid opts.ntruWithBabai
               IO.FS.writeFile path src
               IO.println s!"  Certificate  : wrote {path}"
             | none => pure ()

@@ -2154,6 +2154,50 @@ SIM_CASES = [
         ["certify-hybrid-lwe-lpn", "--lwe-bits", "128", "--lpn-bits", "132", "--k-bits", "12", "--bits", "128", "--hedged"],
         ["Hedged Disjunctive (hLWE ∨ hLPN)", "true hLWE ∨ hLPN", "Status       : CERTIFIED UNBOUNDED (PASS)"],
     ),
+    # --- Wave 32: P2 Complete Soundness & Standalone Closed-PMF Certificates ---
+    (
+        "Wave 32 NTRU MITM Hybrid + Babai (η=1) Unbounded Certificate (Falcon512_SKR --with-hybrid --mitm-hybrid --with-babai ≥ 130b)",
+        ["certify-ntru", "Falcon512_SKR", "--with-hybrid", "--mitm-hybrid", "--with-babai", "--bits", "130"],
+        [
+            "NTRU Hybrid  : PASS",
+            "guessScale=0.50",
+            "NTRU Babai   : PASS (unbounded η=1 Babai",
+            "Status       : CERTIFIED UNBOUNDED (PASS)",
+        ],
+    ),
+    (
+        "Wave 32 LPN Binomial Chernoff Lower-Tail Random-Weight Certificate (LWYY24_Z2_64_Reg --no-sd2 --tail-bits 20 ≥ 30b, t0=34)",
+        ["certify-lpn", "LWYY24_Z2_64_Reg", "--no-sd2", "--tail-bits", "20", "--bits", "30"],
+        [
+            "Random-Weight: PASS (Bin(128, 0.5000), t0=34, Pr[W ≤ 34] ≤ 2^-20.00 + Prange/ISD)",
+            "Status       : CERTIFIED UNBOUNDED (PASS)",
+        ],
+    ),
+    (
+        "Wave 32 Closed OtherLaw Rényi-2 Decision Transfer Certificate (000063 Thm 6.4: src=259 log2KL=1 n=1022 rho=2 → 128b)",
+        ["certify-other-law", "--src-bits", "259", "--log2-kl", "1", "--bits", "128", "--n", "1022", "--rho", "2"],
+        ["nSrc=1022 (nTgt=1024), rho=2", "Achieved LB  : ≥ 2^128.5000", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 32 Closed Leaky Error Equations Certificate (000063 Thm 5.2: src=145 n=16384 q=2 k=16 → 128b)",
+        ["certify-leaky-error", "--src-bits", "145", "--bits", "128", "--n", "16384", "--q", "2", "--k-leaks", "16"],
+        ["n=16384, q=2, kLeaks=16", "Achieved LB  : ≥ 2^128.9995", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 32 Closed Primal↔Dual Local-Ring Certificate (000063 Thm 4.4 over ZMod (2^16): src=128 n=256 r=256 p=2 e=16 → 127b)",
+        ["certify-primal-dual", "--src-bits", "128", "--bits", "127", "--n", "256", "--r", "256", "--p", "2", "--e", "16"],
+        ["ZMod (2^16)", "p=2 (prime=true), e=16", "Achieved LB  : ≥ 2^127.9985", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 32 Closed Exact-to-Regular LPN Certificate over ZMod 2 (LWYY24 Thm 2: src=144 n=512 t=64 B=128 alpha=4 → 128b)",
+        ["certify-exact-to-regular", "--src-bits", "144", "--bits", "128", "--n", "512", "--t", "64", "--block-len", "128", "--alpha", "4"],
+        ["over ZMod 2", "n=512 → n'=768", "Achieved LB  : ≥ 2^128.0000", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 32 Closed Exact-to-Regular LPN Certificate over General Finite Field (LWYY24 Thm 2 --field → 128b)",
+        ["certify-exact-to-regular", "--src-bits", "144", "--bits", "128", "--n", "512", "--t", "64", "--block-len", "128", "--alpha", "4", "--field"],
+        ["over general finite field F", "Achieved LB  : ≥ 2^128.0000", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
 ]
 
 
@@ -2295,6 +2339,34 @@ def main() -> int:
         (
             "Wave 31 P0 Regression Guard: Hedged Hybrid LWE+LPN Rejects Weak LPN (lwe=128 lpn=80 k=12 --hedged --bits 128 → REJECTED exit 2)",
             ["certify-hybrid-lwe-lpn", "--lwe-bits", "128", "--lpn-bits", "80", "--k-bits", "12", "--bits", "128", "--hedged"],
+        ),
+        (
+            "Wave 32 NTRU MITM Hybrid + Babai Rejection Guard (Falcon512_SKR --with-hybrid --mitm-hybrid --with-babai --bits 9999 → REJECTED exit 2)",
+            ["certify-ntru", "Falcon512_SKR", "--with-hybrid", "--mitm-hybrid", "--with-babai", "--bits", "9999"],
+        ),
+        (
+            "Wave 32 LPN Random-Weight Tail Rejection Guard (LWYY24_Z2_64_Reg --no-sd2 --tail-bits 20 --bits 9999 → REJECTED exit 2)",
+            ["certify-lpn", "LWYY24_Z2_64_Reg", "--no-sd2", "--tail-bits", "20", "--bits", "9999"],
+        ),
+        (
+            "Wave 32 LPN Deterministic Instance Rejects --tail-bits Guard (McEliece348864 --no-sd2 --tail-bits 20 --bits 30 → REJECTED exit 2)",
+            ["certify-lpn", "McEliece348864", "--no-sd2", "--tail-bits", "20", "--bits", "30"],
+        ),
+        (
+            "Wave 32 OtherLaw Rejection Guard (certify-other-law --bits 9999 → REJECTED exit 2)",
+            ["certify-other-law", "--src-bits", "259", "--log2-kl", "1", "--bits", "9999", "--n", "1022", "--rho", "2"],
+        ),
+        (
+            "Wave 32 Leaky Error Rejection Guard (certify-leaky-error --bits 9999 → REJECTED exit 2)",
+            ["certify-leaky-error", "--src-bits", "145", "--bits", "9999", "--n", "16384", "--q", "2", "--k-leaks", "16"],
+        ),
+        (
+            "Wave 32 Primal↔Dual Rejection Guard (certify-primal-dual --bits 9999 → REJECTED exit 2)",
+            ["certify-primal-dual", "--src-bits", "128", "--bits", "9999", "--n", "256", "--r", "256", "--p", "2", "--e", "16"],
+        ),
+        (
+            "Wave 32 Exact-to-Regular Rejection Guard (certify-exact-to-regular --bits 9999 → REJECTED exit 2)",
+            ["certify-exact-to-regular", "--src-bits", "144", "--bits", "9999", "--n", "512", "--t", "64", "--block-len", "128", "--alpha", "4"],
         ),
     ]:
         np_proc = subprocess.run([str(BIN), *neg_args], capture_output=True, text=True)
