@@ -1982,6 +1982,162 @@ SIM_CASES = [
         ["find-params", "sis-min-n", "ML_DSA_44_MSIS_WkUnf", "--bits", "128", "--lgsa", "--certify"],
         ["Minimum SIS n   : 883 (m=1986)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
     ),
+    # --- Wave 30: LPN & Syndrome Decoding Suite, LWYY24 Ring Halving, LWE↔LPN Cross-Estimation,
+    #     Hybrid LWE+LPN & CheapSampler Kernel Certs, and LPN Parameter Synthesis ---
+    (
+        "Wave 30 List All 14 Built-In LPN & Syndrome Decoding Presets (list-lpn-schemes)",
+        ["list-lpn-schemes"],
+        [
+            "LPN_512_1_8",
+            "LPN_768_1_4",
+            "Ferret_128_Reg",
+            "PCG_F2_128_Exact",
+            "PCG_F2_128_Regular",
+            "LWYY24_Z2_64_Reg",
+            "LWYY24_F128_Reg",
+            "LWYY24_Table2_Z2_128",
+            "McEliece348864",
+            "McEliece460896",
+            "BIKE_L1_Msg",
+            "HQC_128",
+        ],
+    ),
+    (
+        "Wave 30 Classic LPN_768_1_4 rough & full & tight (CC-BKW 2^130.3, SD2.0 2^113.3)",
+        ["lpn", "tight", "LPN_768_1_4"],
+        ["lpn_bkw :: rop: ≈2^130.3", "sd2 :: rop: ≈2^113.3", "Minimum cost : ≈2^113.3"],
+    ),
+    (
+        "Wave 30 Classic LPN_768_1_4 rough (CC-BKW 2^130.3)",
+        ["lpn", "rough", "LPN_768_1_4"],
+        ["lpn_bkw :: rop: ≈2^130.3", "prange :: rop: ≈2^345.2", "Minimum cost : ≈2^130.3"],
+    ),
+    (
+        "Wave 30 Classic LPN_768_1_4 quantum (qsd2 2^56.6, qprange 2^185.1)",
+        ["lpn", "quantum", "LPN_768_1_4"],
+        ["qprange :: rop: ≈2^185.1", "qbkw_lpn :: rop: ≈2^130.3", "qsd2 :: rop: ≈2^56.6", "Minimum cost : ≈2^56.6"],
+    ),
+    (
+        "Wave 30 Ferret_128_Reg tight (pooled_gauss 2^140.9, both_may 2^144.1, reg_isd 2^152.9, alg_rsd 2^202.7)",
+        ["lpn", "tight", "Ferret_128_Reg"],
+        ["pooled_gauss :: rop: ≈2^140.9", "both_may :: rop: ≈2^144.1", "reg_isd :: rop: ≈2^152.9", "alg_rsd :: rop: ≈2^202.7"],
+    ),
+    (
+        "Wave 30 Ferret_128_Reg quantum (qsieve_isd 2^89.8, qwalk_isd 2^91.0)",
+        ["lpn", "quantum", "Ferret_128_Reg"],
+        ["qsieve_isd :: rop: ≈2^89.8", "qwalk_isd :: rop: ≈2^91.0", "Minimum cost : ≈2^89.8"],
+    ),
+    (
+        "Wave 30 PCG_F2_128_Regular tight (both_may 2^151.2, reg_isd 2^161.5)",
+        ["lpn", "tight", "PCG_F2_128_Regular"],
+        ["both_may :: rop: ≈2^151.2", "reg_isd :: rop: ≈2^161.5", "Minimum cost : ≈2^151.2"],
+    ),
+    (
+        "Wave 30 LWYY24_Z2_64_Reg tight (ring_halving 2^107.8, -43.4b drop vs PCG_F2_128_Regular)",
+        ["lpn", "tight", "LWYY24_Z2_64_Reg"],
+        ["ring_halving :: rop: ≈2^107.8", "LWYY24 mod-2: t→65", "Minimum cost : ≈2^107.8"],
+    ),
+    (
+        "Wave 30 LWYY24_F128_Reg tight (prime field immune to ring halving: 2^161.8)",
+        ["lpn", "tight", "LWYY24_F128_Reg"],
+        ["pooled_gauss :: rop: ≈2^161.8", "Minimum cost : ≈2^161.8"],
+    ),
+    (
+        "Wave 30 NIST Classic McEliece348864 tight (both_may 2^128.3, bjmm 2^136.6, sd2 2^150.7)",
+        ["lpn", "tight", "McEliece348864"],
+        ["both_may :: rop: ≈2^128.3", "bjmm :: rop: ≈2^136.6", "sd2 :: rop: ≈2^150.7", "Minimum cost : ≈2^128.3"],
+    ),
+    (
+        "Wave 30 NIST Classic McEliece348864 quantum (qsd2 2^75.3, qsieve_isd 2^83.6, qwalk_isd 2^83.7)",
+        ["lpn", "quantum", "McEliece348864"],
+        ["qsd2 :: rop: ≈2^75.3", "qsieve_isd :: rop: ≈2^83.6", "qwalk_isd :: rop: ≈2^83.7", "Minimum cost : ≈2^75.3"],
+    ),
+    (
+        "Wave 30 NIST BIKE_L1_Msg tight (both_may 2^138.4, bjmm 2^148.9)",
+        ["lpn", "tight", "BIKE_L1_Msg"],
+        ["both_may :: rop: ≈2^138.4", "bjmm :: rop: ≈2^148.9", "Minimum cost : ≈2^138.4"],
+    ),
+    (
+        "Wave 30 NIST HQC_128 tight (both_may 2^137.9, bjmm 2^148.9)",
+        ["lpn", "tight", "HQC_128"],
+        ["both_may :: rop: ≈2^137.9", "bjmm :: rop: ≈2^148.9", "Minimum cost : ≈2^137.9"],
+    ),
+    (
+        "Wave 30 LWE↔LPN Cross-Estimation on q=2 LWE (tight triggers lpn_cross 2^88.8 vs dual 2^119.5)",
+        ["tight", "--n", "128", "--q", "2", "--xs", "binary", "--xe", "binary", "--m", "256"],
+        ["lpn_cross :: rop: ≈2^88.8", "Minimum cost : ≈2^88.8"],
+    ),
+    (
+        "Wave 30 LWE↔LPN Cross-Estimation on Sparse-Error LWE (tight triggers lpn_cross 2^29.3 beating lattice 2^38.5)",
+        ["tight", "--n", "256", "--q", "257", "--xs", "ternary", "--xe", "sparse-ternary:8:8", "--m", "512"],
+        ["lpn_cross :: rop: ≈2^29.3", "best=pooled_gauss", "Minimum cost : ≈2^29.3"],
+    ),
+    (
+        "Wave 30 Unbounded LPN Certificate on LPN_768_1_4 (all 5 certifiers ≥ 110b)",
+        ["certify-lpn", "LPN_768_1_4", "--bits", "110"],
+        [
+            "Info-Theor.  : PASS",
+            "Prange       : PASS",
+            "Gen. ISD     : PASS",
+            "LPN-BKW      : PASS",
+            "SD 2.0       : PASS",
+            "Status       : CERTIFIED UNBOUNDED (PASS)",
+        ],
+    ),
+    (
+        "Wave 30 Unbounded LPN Certificate on McEliece348864 (all 5 certifiers ≥ 80b)",
+        ["certify-lpn", "McEliece348864", "--bits", "80"],
+        [
+            "Info-Theor.  : PASS",
+            "Prange       : PASS",
+            "Gen. ISD     : PASS",
+            "LPN-BKW      : PASS",
+            "SD 2.0       : PASS",
+            "Status       : CERTIFIED UNBOUNDED (PASS)",
+        ],
+    ),
+    (
+        "Wave 30 Quantum Unbounded LPN Certificate on McEliece348864 (--quantum --no-sd2 ≥ 65b)",
+        ["certify-lpn", "McEliece348864", "--quantum", "--no-sd2", "--bits", "65"],
+        [
+            "QUANTUM UNBOUNDED LPN Certified Check",
+            "Info-Theor.  : PASS",
+            "Prange       : PASS",
+            "Gen. ISD     : PASS",
+            "LPN-BKW      : PASS",
+            "Status       : CERTIFIED UNBOUNDED (PASS)",
+        ],
+    ),
+    (
+        "Wave 30 Dual-Assumption Hybrid LWE+LPN Certificate (000063 Thm 6.1 + LWYY24 Thm 5, lwe=128 lpn=132 k=12 → 128b)",
+        ["certify-hybrid-lwe-lpn", "--lwe-bits", "128", "--lpn-bits", "132", "--k-bits", "12", "--bits", "128"],
+        ["from_LWE=2^128.00", "from_LPN=2^128.41", "Hybrid Check : PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 30 Dual-Assumption Hybrid LWE+LPN Certificate with Source Schemes (Kyber512 + LPN_768_1_4)",
+        ["certify-hybrid-lwe-lpn", "--lwe-bits", "128", "--lpn-bits", "115", "--k-bits", "12", "--bits", "128", "--lwe-scheme", "Kyber512", "--lpn-scheme", "LPN_768_1_4", "--model", "MATZOV"],
+        ["Hybrid Check : PASS", "Source LWE   : PASS", "Source LPN   : PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 30 CheapSampler Truncated Gaussian Tail-Cut Certificate (000063 Thm 6.5: n=1024 m=2048 J=18 σ=3.2 B=13 → 128b)",
+        ["certify-cheap-sampler", "--src-bits", "129", "--bits", "128", "--n", "1024", "--m", "2048", "--j", "18", "--nu", "1/2", "--sigma", "32/10", "--tail-bound", "13"],
+        ["Gaussian Cut : σ=3.2000, ±B=±13", "Achieved LB  : ≥ 2^128.0023", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 30 Certified LPN Dimension Synthesis (find-params lpn-min-n LPN_512_1_8 ≥ 100b --certify)",
+        ["find-params", "lpn-min-n", "LPN_512_1_8", "--bits", "100", "--certify"],
+        ["Minimum LPN n   : 771 (m=oo)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 30 LPN Minimum Regular Weight Synthesis (find-params lpn-min-noise PCG_F2_128_Regular ≥ 128b --tight)",
+        ["find-params", "lpn-min-noise", "PCG_F2_128_Regular", "--bits", "128", "--tight"],
+        ["Minimum weight t: 103 (regular)", "Achieved bits   : ≥ 128.08"],
+    ),
+    (
+        "Wave 30 Certified LPN Minimum Bernoulli Noise Synthesis (find-params lpn-min-noise n=512 ≥ 90b --certify)",
+        ["find-params", "lpn-min-noise", "--n", "512", "--m", "0", "--lpn-mod", "f2", "--tau", "1/8", "--bits", "90", "--certify"],
+        ["Minimum noise τ : 0.4062 (4062/10000)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+    ),
 ]
 
 
@@ -2084,6 +2240,22 @@ def main() -> int:
             "Wave 29 SIS Provable ℓ_∞ Rejection Guard (certify-sis ML_DSA_44_MSIS_WkUnf --provable --bits 9999 → REJECTED exit 2)",
             ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--provable", "--bits", "9999"],
         ),
+        (
+            "Wave 30 LPN Rejection Guard (certify-lpn LPN_768_1_4 --bits 9999 → REJECTED exit 2)",
+            ["certify-lpn", "LPN_768_1_4", "--bits", "9999"],
+        ),
+        (
+            "Wave 30 LWYY24 Ring-Halving Certification Guard (certify-lpn LWYY24_Z2_64_Reg --no-sd2 --bits 80 → REJECTED exit 2)",
+            ["certify-lpn", "LWYY24_Z2_64_Reg", "--no-sd2", "--bits", "80"],
+        ),
+        (
+            "Wave 30 Hybrid LWE+LPN Rejection Guard (certify-hybrid-lwe-lpn lwe=100 lpn=100 k=12 --bits 128 → REJECTED exit 2)",
+            ["certify-hybrid-lwe-lpn", "--lwe-bits", "100", "--lpn-bits", "100", "--k-bits", "12", "--bits", "128"],
+        ),
+        (
+            "Wave 30 CheapSampler Rejection Guard (certify-cheap-sampler --bits 9999 → REJECTED exit 2)",
+            ["certify-cheap-sampler", "--src-bits", "129", "--bits", "9999", "--n", "1024", "--m", "2048", "--j", "18", "--nu", "1/2", "--sigma", "32/10", "--tail-bound", "13"],
+        ),
     ]:
         np_proc = subprocess.run([str(BIN), *neg_args], capture_output=True, text=True)
         if np_proc.returncode == 2 and "Status       : REJECTED" in np_proc.stdout:
@@ -2092,6 +2264,19 @@ def main() -> int:
         else:
             print(f"[FAIL] {neg_label}: exit {np_proc.returncode}\n  out: {np_proc.stdout[:200]}")
             failed += 1
+    # Explicit quantitative assertion: LWYY24 ring-halving drops Z_(2^64) LPN by ≥20 bits vs F_2 PCG!
+    lwyy_label = "Wave 30 Quantitative LWYY24 Ring-Halving Drop Assertion (PCG_F2_128_Regular − LWYY24_Z2_64_Reg ≥ 20 bits)"
+    p_f2 = subprocess.run([str(BIN), "lpn", "tight", "PCG_F2_128_Regular"], capture_output=True, text=True)
+    p_z2 = subprocess.run([str(BIN), "lpn", "tight", "LWYY24_Z2_64_Reg"], capture_output=True, text=True)
+    m_f2 = re.search(r"Minimum cost\s*:\s*≈2\^([0-9.]+)", p_f2.stdout)
+    m_z2 = re.search(r"Minimum cost\s*:\s*≈2\^([0-9.]+)", p_z2.stdout)
+    if p_f2.returncode == 0 and p_z2.returncode == 0 and m_f2 and m_z2 and (float(m_f2.group(1)) - float(m_z2.group(1))) >= 20.0:
+        drop_bits = float(m_f2.group(1)) - float(m_z2.group(1))
+        print(f"[PASS] {lwyy_label}: F_2=2^{float(m_f2.group(1)):.1f}, Z_(2^64)=2^{float(m_z2.group(1)):.1f} (drop={drop_bits:.1f}b ≥ 20b)")
+        passed += 1
+    else:
+        print(f"[FAIL] {lwyy_label}: f2={m_f2.group(1) if m_f2 else None}, z2={m_z2.group(1) if m_z2 else None}")
+        failed += 1
     print(f"\nCross-validation summary: {passed}/{passed + failed} passed.")
     return 0 if failed == 0 else 1
 

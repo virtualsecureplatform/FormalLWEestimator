@@ -18,6 +18,8 @@ MODULES=(
   PrimalHybrid
   NTRU
   SIS
+  LPN
+  LPNReductions
   Dual
   DualProvable
   CodedBKW
@@ -58,7 +60,7 @@ if [[ "${needs_build}" == true ]]; then
     set -euo pipefail
     out=/est/build/native
     opts=(-DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true)
-    for m in Interval Parameters Reduction Prob Simulator LWR PrimalUSVP PrimalHybrid NTRU SIS Dual DualProvable CodedBKW AroraGB Guess TwoStep Estimate Certificate; do
+    for m in Interval Parameters Reduction Prob Simulator LWR PrimalUSVP PrimalHybrid NTRU SIS LPN LPNReductions Dual DualProvable CodedBKW AroraGB Guess TwoStep Estimate Certificate; do
       LEAN_PATH="$out" lean "${opts[@]}" \
         --root=/fp \
         -o "$out/FormalProof4FHE/LWE/Estimator/$m.olean" \

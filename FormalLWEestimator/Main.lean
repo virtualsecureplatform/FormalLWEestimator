@@ -26,6 +26,7 @@ Usage:
   lwe-estimate list-lwr-schemes
   lwe-estimate list-ntru-schemes
   lwe-estimate list-sis-schemes
+  lwe-estimate list-lpn-schemes
   lwe-estimate rough   <scheme | custom-flags> [--json]
   lwe-estimate full    <scheme | custom-flags> [--model <model>] [--with-hybrid] [--max-mem <bits>] [--quantum] [--json]
   lwe-estimate tight   <scheme | custom-flags> [--model <model>] [--simulator <gsa|cn11|cn11_nq|zgsa|lgsa|pnj-bkz|li-nguyen|sdbkz|bsw18>] [--jump <J>] [--max-mem <bits>] [--json]
@@ -33,6 +34,7 @@ Usage:
   lwe-estimate lwr <rough|full|tight|sinc> <lwr-scheme | custom-flags> [--lwr-mode <mode>] [--model <model>] [--simulator <sim>] [--with-hybrid] [--max-mem <bits>] [--json]
   lwe-estimate ntru <rough|full|tight|quantum|usvp|dsd|bdd|hybrid|mitm> <ntru-scheme | custom-flags> [--ntru-type <matrix|circulant|fixed>] [--model <model>] [--simulator <sim>] [--tight] [--qram|--no-qram] [--json]
   lwe-estimate sis <rough|full|tight|quantum|lattice|large_norm> <sis-scheme | custom-flags> [--sis-bound <B>] [--norm <2|oo>] [--model <model>] [--simulator <gsa|lgsa|cn11|zgsa>] [--tight] [--exact-lift] [--json]
+  lwe-estimate lpn <rough|full|tight|quantum|gauss|pooled_gauss|bkw|prange|stern|bjmm|both_may|reg_isd|alg_rsd|sd2|dual3|ring_halving|lattice> <lpn-scheme | custom-flags> [--lpn-mod <f2|fp:<p>|z2k:<bits>|zq:<q>>] [--lpn-noise <bern:<r>|exact:<t>|regular:<t>>] [--lpn-form <primal|dual>] [--json]
   lwe-estimate attack <usvp|prob_usvp|refined_usvp|too_many_hints|slide_rlb|wang24_pnjbkz|lsf_tradeoff|qram_sieve|bdd|two_step_bdd|two_step_lb|two_step_lb_d4f|two_step_egv|qtwo_step_bdd|qtwo_step_egv|module_bkz|mprimal_sim|galois_module|ideal_rep_bdd|kcov_rlwe|module_enum|subfield_ntru|ntru_fatigue|split_sieve|wagner_sis|bdd_hybrid|bdd_mitm_hybrid|gv_batched|block_hybrid|block_mitm|qblock_hybrid|primal_meet_lwe|rot_primal_meet_lwe|qrot_primal_meet_lwe|drop_and_solve|edrop_and_solve|egv|gv|ehg|ehg_unbal|hg|qegv|qehg|dual|dual_hybrid|qdual_hybrid|rot_dual_hybrid|dual_enum|dual_exact_enum|qaug_dual|dual_coding|dual_hybrid_arb|dual_meet_lwe|dual_mitm_fhe|rot_dual_mitm_fhe|dual_ms_lsc|rot_dual_ms_lsc|qdual_ms_lsc|qrot_dual_ms_lsc|dual_provable|dual_provable_ms|dual_provable_lams|dual_provable_fft|dual_provable_proj|dual_sieve_check|bkw|bkw_sieve|kf15_bkw|q_bkw|arora-gb|cfr_algebraic|may21_mitm|may21_rep1|km21_lsh_mitm> <scheme | custom-flags> [--model <model>] [--simulator <gsa|cn11|cn11_nq|zgsa|lgsa|pnj-bkz|li-nguyen|sdbkz|bsw18>] [--jump <J>] [--conductor <c>] [--galois-order <g>] [--linf-bound <s>] [--qram|--no-qram] [--max-qram <bits>] [--max-mem <bits>] [--mem-cost-exp <r>] [--json]
   lwe-estimate simulate <gsa|cn11|cn11_nq|zgsa|lgsa|pnj-bkz|li-nguyen|sdbkz|bsw18|mbkz> --d <d> --n <n> --q <q> --beta <beta> [--conductor <c>] [--jump <J>] [--xi <r>] [--tau <r|none>] [--dual]
   lwe-estimate certify             <scheme | custom-flags> --bits <B> [--model <model>] [--max-beta <M>] [--emit-cert <path.lean>]
@@ -46,7 +48,10 @@ Usage:
   lwe-estimate certify-lwr         <lwr-scheme | custom-flags> --bits <B> [--lwr-mode <mode>] [--model <model>] [--max-beta <M>] [--renyi] [--unbounded] [--with-twostep] [--d4f] [--emit-cert <path.lean>]
   lwe-estimate certify-ntru        <ntru-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--with-hybrid] [--with-mitm] [--quantum] [--emit-cert <path.lean>]
   lwe-estimate certify-sis         <sis-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--lgsa] [--with-wagner] [--with-split-sieve] [--no-d4f] [--quantum] [--unbounded-m] [--emit-cert <path.lean>]
-  lwe-estimate find-params  <max-logq|min-n|min-h|lwr-max-p|lwr-min-n|ntru-max-q|ntru-min-n|sis-max-bound|sis-min-n> <scheme | custom-flags> --bits <B> [--model <model>] [--tight] [--certify] [--emit-cert <path.lean>] [--lwr-mode <mode>] [--simulator <sim>] [--provable] [--lgsa] [--unbounded-m] [--max-mem <bits>] [--quantum] [--json]
+  lwe-estimate certify-lpn         <lpn-scheme | custom-flags> --bits <B> [--quantum] [--prec <P>] [--no-sd2] [--no-isd] [--emit-cert <path.lean>] [--json]
+  lwe-estimate certify-hybrid-lwe-lpn --lwe-bits <B1> --lpn-bits <B2> --k-bits <k> --bits <B> [--lwe-scheme <S>] [--lpn-scheme <P>] [--model <model>] [--quantum] [--prec <P>] [--emit-cert <path.lean>] [--json]
+  lwe-estimate certify-cheap-sampler  --src-bits <B0> --bits <B> --n <n> --m <m> --j <J> --nu <r> [--sigma <r> --tail-bound <B_cut> | --L <r> --beta <r> --theta <r>] [--prec <P>] [--emit-cert <path.lean>] [--json]
+  lwe-estimate find-params  <max-logq|min-n|min-h|lwr-max-p|lwr-min-n|ntru-max-q|ntru-min-n|sis-max-bound|sis-min-n|lpn-min-n|lpn-min-noise> <scheme | custom-flags> --bits <B> [--model <model>] [--tight] [--certify] [--emit-cert <path.lean>] [--lwr-mode <mode>] [--simulator <sim>] [--provable] [--lgsa] [--unbounded-m] [--max-mem <bits>] [--quantum] [--json]
 
 Custom parameter flags (instead of or overriding a named scheme):
   --n <nat>               LWE dimension n
@@ -89,6 +94,19 @@ Custom parameter flags (instead of or overriding a named scheme):
   --no-d4f                Disable d4f in Split-Sieve certification (certify-sis --with-split-sieve)
   --unbounded-m           Certify Euclidean SIS across all sample counts d ≥ max(n+1, β) (certify-sis)
   --exact-lift            Use exact discrete convolution for sis large_norm lifting probability
+  --lpn-mod <mod>         LPN modulus: f2 | fp:<p> | z2k:<bits> | zq:<q> (default: f2)
+  --lpn-noise <noise>     LPN noise: bern:<num>/<den> | exact:<t> | regular:<t> (also --tau, --weight, --regular)
+  --lpn-form <form>       LPN formulation: primal | dual (also --dual)
+  --prec <P>              Dyadic interval precision bits for certify-lpn / hybrid / cheap-sampler (default: 16)
+  --no-sd2 / --no-isd     Skip SD 2.0 or Generalized ISD in certify-lpn
+  --lwe-bits <B1>         Source LWE security bits for certify-hybrid-lwe-lpn
+  --lpn-bits <B2>         Source binary LPN security bits for certify-hybrid-lwe-lpn
+  --k-bits <k>            Number of binary LPN layers k for certify-hybrid-lwe-lpn (000063 Thm 6.1 / LWYY24 Thm 5)
+  --lwe-scheme / --lpn-scheme  Optional source LWE/LPN presets to also certify in certify-hybrid-lwe-lpn
+  --src-bits <B0>         Source LWE/LPN security bits for certify-cheap-sampler (000063 Thm 6.5)
+  --nu <r>                Ring non-unit fraction ν for certify-cheap-sampler
+  --sigma <r> --tail-bound <B>  Discrete Gaussian tail-cut parameters for certify-cheap-sampler
+  --L <r> --beta <r> --theta <r>  Explicit signed-shift L¹ norm, remainder β, and Chernoff θ for certify-cheap-sampler
   --jump <J>              Pump-and-Jump step size J >= 1 for pnj-bkz (default: auto)
   --linf-bound <s>        Infinity-norm bound s for split_sieve (2026/3399) / wagner_sis (2025/575)
   --perfect-hints <k>     DDGR20 perfect linear hints reducing rank n -> n - k
@@ -301,6 +319,29 @@ private def parseSISNorm (s : String) : Option SIS.SISNorm :=
   | "oo" | "inf" | "linf" | "infinity" => some .linf
   | _ => none
 
+private def parseLPNModulus (s : String) : Option LPN.LPNModulus :=
+  let low := s.toLower
+  if low == "f2" || low == "gf2" || low == "2" then some .f2
+  else
+    match low.splitOn ":" with
+    | ["fp", pStr] => (parseNatPow pStr).map LPN.LPNModulus.primeField
+    | ["z2k", bStr] => bStr.toNat?.map LPN.LPNModulus.pow2Ring
+    | ["zq", qStr] => (parseNatPow qStr).map LPN.LPNModulus.generalMod
+    | _ => none
+
+private def parseLPNNoise (s : String) : Option LPN.LPNNoiseModel :=
+  match s.toLower.splitOn ":" with
+  | ["bern", rStr] | ["bernoulli", rStr] => (parseRatStr rStr).map LPN.LPNNoiseModel.bernoulli
+  | ["exact", tStr] | ["hw", tStr] => tStr.toNat?.map LPN.LPNNoiseModel.exactWeight
+  | ["regular", tStr] | ["reg", tStr] | ["rhw", tStr] => tStr.toNat?.map LPN.LPNNoiseModel.regularWeight
+  | _ => none
+
+private def parseLPNForm (s : String) : Option LPN.LPNForm :=
+  match s.toLower with
+  | "primal" => some .primal
+  | "dual" | "sd" | "syndrome" => some .dual
+  | _ => none
+
 private def lookupScheme (name : String) : Option LWEParams :=
   (Schemes.allSchemes.find? fun (k, _) => k.toLower == name.toLower).map Prod.snd
 
@@ -316,6 +357,28 @@ private structure ParsedOpts where
   hasNTRUParams : Bool := false
   sisParams : SIS.SISParams := { n := 512, q := 12289, lengthBound := 512, m := none, norm := .l2, tag := "" }
   hasSISParams : Bool := false
+  lpnParams : LPN.LPNParams := LPN.LPNPresets.LPN_768_1_4
+  hasLPNParams : Bool := false
+  lpnModExplicit : Bool := false
+  lpnRegularFlag : Bool := false
+  lpnNoSD2 : Bool := false
+  lpnNoISD : Bool := false
+  lpnNoBKW : Bool := false
+  lpnNoPrange : Bool := false
+  lpnNoInfo : Bool := false
+  certPrecOpt : Option Nat := none
+  lweBitsOpt : Option Rat := none
+  lpnBitsOpt : Option Rat := none
+  kBitsOpt : Option Nat := none
+  hybridLWEScheme : Option LWEParams := none
+  hybridLPNScheme : Option LPN.LPNParams := none
+  srcBitsOpt : Option Rat := none
+  nuOpt : Option Rat := none
+  sigmaOpt : Option Rat := none
+  tailBoundOpt : Option Nat := none
+  cheapLOpt : Option Rat := none
+  cheapBetaOpt : Option Rat := none
+  cheapThetaOpt : Option Rat := none
   provableCert : Bool := false
   unboundedM : Bool := false
   exactLift : Bool := false
@@ -376,7 +439,7 @@ private structure ParsedOpts where
 private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except String ParsedOpts :=
   match args with
   | [] =>
-    if acc.hasParams || acc.hasLWRParams || acc.hasNTRUParams || acc.hasSISParams then .ok acc
+    if acc.hasParams || acc.hasLWRParams || acc.hasNTRUParams || acc.hasSISParams || acc.hasLPNParams then .ok acc
     else .error "No scheme name or custom --n/--q/--xs/--xe parameters specified."
   | "--n" :: val :: rest =>
     match parseNatPow val with
@@ -385,18 +448,23 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
         lwrParams := { acc.lwrParams with n },
         ntruParams := { acc.ntruParams with n },
         sisParams := { acc.sisParams with n },
-        hasParams := true, hasLWRParams := true, hasNTRUParams := true, hasSISParams := true }
+        lpnParams := { acc.lpnParams with n },
+        hasParams := true, hasLWRParams := true, hasNTRUParams := true, hasSISParams := true, hasLPNParams := true }
     | none => .error s!"Invalid --n value: {val}"
   | "--q" :: val :: rest =>
     match parseNatPow val with
     | some q =>
       let newOff := if acc.lwrOffsetExplicit then acc.lwrParams.offset else (q / 2 : Int)
+      let newLpnMod :=
+        if acc.lpnModExplicit then acc.lpnParams.modulus
+        else if q == 2 then .f2 else .generalMod q
       parseFlags rest { acc with
         params := { acc.params with q },
         lwrParams := { acc.lwrParams with q, offset := newOff },
         ntruParams := { acc.ntruParams with q },
         sisParams := { acc.sisParams with q },
-        hasParams := true, hasLWRParams := true, hasNTRUParams := true, hasSISParams := true }
+        lpnParams := { acc.lpnParams with modulus := newLpnMod },
+        hasParams := true, hasLWRParams := true, hasNTRUParams := true, hasSISParams := true, hasLPNParams := true }
     | none => .error s!"Invalid --q value: {val}"
   | "--p" :: val :: rest =>
     match parseNatPow val with
@@ -441,7 +509,8 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
         lwrParams := { acc.lwrParams with m := none },
         ntruParams := { acc.ntruParams with m := 0 },
         sisParams := { acc.sisParams with m := none },
-        hasParams := true, hasLWRParams := true, hasNTRUParams := true, hasSISParams := true }
+        lpnParams := { acc.lpnParams with m := 0 },
+        hasParams := true, hasLWRParams := true, hasNTRUParams := true, hasSISParams := true, hasLPNParams := true }
     else
       match parseNatPow val with
       | some m => parseFlags rest { acc with
@@ -449,7 +518,8 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
           lwrParams := { acc.lwrParams with m := some m },
           ntruParams := { acc.ntruParams with m },
           sisParams := { acc.sisParams with m := some m },
-          hasParams := true, hasLWRParams := true, hasNTRUParams := true, hasSISParams := true }
+          lpnParams := { acc.lpnParams with m },
+          hasParams := true, hasLWRParams := true, hasNTRUParams := true, hasSISParams := true, hasLPNParams := true }
       | none => .error s!"Invalid --m value: {val}"
   | "--ring-degree" :: val :: rest =>
     match parseNatPow val with
@@ -656,8 +726,11 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
     | some d => parseFlags rest { acc with simD := some d, hasParams := true }
     | none => .error s!"Invalid --d value: {val}"
   | "--beta" :: val :: rest =>
-    match val.toNat? with
-    | some b => parseFlags rest { acc with simBeta := some b, hasParams := true }
+    match parseRatStr val with
+    | some r => parseFlags rest { acc with
+        simBeta := val.toNat?,
+        cheapBetaOpt := some r,
+        hasParams := true }
     | none => .error s!"Invalid --beta value: {val}"
   | "--xi" :: val :: rest =>
     match parseRatStr val with
@@ -668,10 +741,94 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
       parseFlags rest { acc with simTau := none, hasParams := true }
     else
       match parseRatStr val with
-      | some r => parseFlags rest { acc with simTau := some r, hasParams := true }
+      | some r => parseFlags rest { acc with
+          simTau := some r,
+          lpnParams := { acc.lpnParams with noise := .bernoulli r },
+          hasParams := true, hasLPNParams := true }
       | none => .error s!"Invalid --tau value: {val}"
   | "--dual" :: rest =>
-    parseFlags rest { acc with simDual := true }
+    parseFlags rest { acc with simDual := true, lpnParams := { acc.lpnParams with form := .dual } }
+  | "--lpn-mod" :: val :: rest =>
+    match parseLPNModulus val with
+    | some m => parseFlags rest { acc with lpnParams := { acc.lpnParams with modulus := m }, lpnModExplicit := true, hasLPNParams := true }
+    | none => .error s!"Invalid --lpn-mod value (expected f2|fp:<p>|z2k:<bits>|zq:<q>): {val}"
+  | "--lpn-noise" :: val :: rest =>
+    match parseLPNNoise val with
+    | some n => parseFlags rest { acc with lpnParams := { acc.lpnParams with noise := n }, hasLPNParams := true }
+    | none => .error s!"Invalid --lpn-noise value (expected bern:<r>|exact:<t>|regular:<t>): {val}"
+  | "--lpn-form" :: val :: rest =>
+    match parseLPNForm val with
+    | some f => parseFlags rest { acc with lpnParams := { acc.lpnParams with form := f }, hasLPNParams := true }
+    | none => .error s!"Invalid --lpn-form value (expected primal|dual): {val}"
+  | "--weight" :: val :: rest =>
+    match val.toNat? with
+    | some t =>
+      let ns := if acc.lpnRegularFlag then LPN.LPNNoiseModel.regularWeight t else LPN.LPNNoiseModel.exactWeight t
+      parseFlags rest { acc with lpnParams := { acc.lpnParams with noise := ns }, hasLPNParams := true }
+    | none => .error s!"Invalid --weight value: {val}"
+  | "--regular" :: rest =>
+    let newNoise := match acc.lpnParams.noise with
+      | .exactWeight t => LPN.LPNNoiseModel.regularWeight t
+      | other => other
+    parseFlags rest { acc with lpnRegularFlag := true, lpnParams := { acc.lpnParams with noise := newNoise }, hasLPNParams := true }
+  | "--prec" :: val :: rest =>
+    match val.toNat? with
+    | some p => parseFlags rest { acc with certPrecOpt := some p }
+    | none => .error s!"Invalid --prec value: {val}"
+  | "--no-sd2" :: rest =>
+    parseFlags rest { acc with lpnNoSD2 := true }
+  | "--no-isd" :: rest =>
+    parseFlags rest { acc with lpnNoISD := true }
+  | "--no-bkw" :: rest =>
+    parseFlags rest { acc with lpnNoBKW := true }
+  | "--no-prange" :: rest =>
+    parseFlags rest { acc with lpnNoPrange := true }
+  | "--no-info" :: rest =>
+    parseFlags rest { acc with lpnNoInfo := true }
+  | "--lwe-bits" :: val :: rest =>
+    match parseRatStr val with
+    | some b => parseFlags rest { acc with lweBitsOpt := some b, hasParams := true }
+    | none => .error s!"Invalid --lwe-bits value: {val}"
+  | "--lpn-bits" :: val :: rest =>
+    match parseRatStr val with
+    | some b => parseFlags rest { acc with lpnBitsOpt := some b, hasLPNParams := true }
+    | none => .error s!"Invalid --lpn-bits value: {val}"
+  | "--k-bits" :: val :: rest =>
+    match val.toNat? with
+    | some k => parseFlags rest { acc with kBitsOpt := some k, hasParams := true }
+    | none => .error s!"Invalid --k-bits value: {val}"
+  | "--lwe-scheme" :: val :: rest =>
+    match lookupScheme val with
+    | some p => parseFlags rest { acc with hybridLWEScheme := some p, params := p, hasParams := true }
+    | none => .error s!"Unknown --lwe-scheme '{val}'. Run `list-schemes`."
+  | "--lpn-scheme" :: val :: rest =>
+    match LPN.lookupPreset val with
+    | some lp => parseFlags rest { acc with hybridLPNScheme := some lp, lpnParams := lp, hasLPNParams := true }
+    | none => .error s!"Unknown --lpn-scheme '{val}'. Run `list-lpn-schemes`."
+  | "--src-bits" :: val :: rest =>
+    match parseRatStr val with
+    | some b => parseFlags rest { acc with srcBitsOpt := some b, hasParams := true }
+    | none => .error s!"Invalid --src-bits value: {val}"
+  | "--nu" :: val :: rest =>
+    match parseRatStr val with
+    | some r => parseFlags rest { acc with nuOpt := some r, hasParams := true }
+    | none => .error s!"Invalid --nu value: {val}"
+  | "--sigma" :: val :: rest =>
+    match parseRatStr val with
+    | some r => parseFlags rest { acc with sigmaOpt := some r, hasParams := true }
+    | none => .error s!"Invalid --sigma value: {val}"
+  | "--tail-bound" :: val :: rest =>
+    match val.toNat? with
+    | some b => parseFlags rest { acc with tailBoundOpt := some b, hasParams := true }
+    | none => .error s!"Invalid --tail-bound value: {val}"
+  | "--L" :: val :: rest | "--l" :: val :: rest =>
+    match parseRatStr val with
+    | some r => parseFlags rest { acc with cheapLOpt := some r, hasParams := true }
+    | none => .error s!"Invalid --L value: {val}"
+  | "--theta" :: val :: rest =>
+    match parseRatStr val with
+    | some r => parseFlags rest { acc with cheapThetaOpt := some r, hasParams := true }
+    | none => .error s!"Invalid --theta value: {val}"
   | "--with-hybrid" :: rest =>
     parseFlags rest { acc with withHybrid := true }
   | "--quantum" :: rest =>
@@ -751,8 +908,9 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
       let optSIS := SIS.lookupPreset tok
       let optLWR := lookupLWRScheme tok
       let optLWE := lookupScheme tok
-      if optNTRU.isNone && optSIS.isNone && optLWR.isNone && optLWE.isNone then
-        .error s!"Unknown scheme '{tok}'. Run `list-schemes`, `list-lwr-schemes`, `list-ntru-schemes`, or `list-sis-schemes`."
+      let optLPN := LPN.lookupPreset tok
+      if optNTRU.isNone && optSIS.isNone && optLWR.isNone && optLWE.isNone && optLPN.isNone then
+        .error s!"Unknown scheme '{tok}'. Run `list-schemes`, `list-lwr-schemes`, `list-ntru-schemes`, `list-sis-schemes`, or `list-lpn-schemes`."
       else
         let acc1 := match optNTRU with
           | some np => { acc with ntruParams := np, hasNTRUParams := true }
@@ -766,7 +924,10 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
         let acc4 := match optLWE with
           | some p => { acc3 with params := p, hasParams := true }
           | none => acc3
-        parseFlags rest acc4
+        let acc5 := match optLPN with
+          | some p => { acc4 with lpnParams := p, hasLPNParams := true, lpnModExplicit := true }
+          | none => acc4
+        parseFlags rest acc5
 
 private def ringMeta (p : LWEParams) : String :=
   if p.ringDegree > 1 then
@@ -954,6 +1115,38 @@ private def printSISSummary (s : SIS.SISEstimateSummary) (mode : String) (model 
   | some best =>
     IO.println s!"Minimum cost : ≈2^{Interval.formatRat best.mid 1} [2^{Interval.formatRat best.lo 2}, 2^{Interval.formatRat best.hi 2}] ({s.bestAttack})"
 
+private def summarizeLPNAttack (a : LPN.LPNAttackResult) : AttackSummary :=
+  let memTag := match a.memLog2 with
+    | none => ""
+    | some m => s!", mem: ≈2^{Interval.formatRat m.mid 1}"
+  let sampTag := match a.samplesLog2 with
+    | none => ""
+    | some sm => s!", samples: ≈2^{Interval.formatRat sm.mid 1}"
+  { name := a.name
+  , found := a.found
+  , ropLog2 := a.ropLog2
+  , memLog2 := a.memLog2
+  , details := s!"{a.details}{memTag}{sampTag}" }
+
+private def lpnSummaryToJson (s : LPN.LPNEstimateSummary) : String :=
+  let atksJson := String.intercalate ", " (s.attacks.map fun a => attackToJson (summarizeLPNAttack a))
+  let bestJson := match s.bestRopLog2 with
+    | none => "\"min_rop_mid\": null, \"min_rop_lo\": null, \"min_rop_hi\": null"
+    | some b => s!"\"min_rop_mid\": {Interval.formatRat b.mid 4}, \"min_rop_lo\": {Interval.formatRat b.lo 4}, \"min_rop_hi\": {Interval.formatRat b.hi 4}"
+  let mJson := if s.params.m == 0 then "null" else toString s.params.m
+  "{" ++ s!"\"tag\": \"{jsonEscape s.params.tag}\", \"n\": {s.params.n}, \"m\": {mJson}, \"modulus\": \"{jsonEscape s.params.modulus.name}\", \"noise\": \"{jsonEscape s.params.noise.name}\", \"form\": \"{s.params.form.name}\", \"mode\": \"{jsonEscape s.mode}\", \"quantum\": {s.quantumMode}, \"best_attack\": \"{jsonEscape s.bestAttack}\", {bestJson}, \"attacks\": [{atksJson}]" ++ "}"
+
+private def printLPNSummary (s : LPN.LPNEstimateSummary) : IO Unit := do
+  let mStr := if s.params.m == 0 then "+∞" else toString s.params.m
+  IO.println s!"LPN Instance : {if s.params.tag.isEmpty then "custom" else s.params.tag} (n={s.params.n}, m={mStr}, mod={s.params.modulus.name}, noise={s.params.noise.name}, form={s.params.form.name})"
+  IO.println s!"Mode         : {s.mode} ({if s.quantumMode then "quantum" else "classical"}, certified rational intervals)"
+  for a in s.attacks do
+    IO.println s!"  {EstimateReport.formatSummary (summarizeLPNAttack a)}"
+  match s.bestRopLog2 with
+  | none => IO.println "Minimum cost : ∞ (no finite attack found)"
+  | some best =>
+    IO.println s!"Minimum cost : ≈2^{Interval.formatRat best.mid 1} [2^{Interval.formatRat best.lo 2}, 2^{Interval.formatRat best.hi 2}] ({s.bestAttack})"
+
 def runCLI (args : List String) : IO UInt32 := do
   match args with
   | [] | ["--help"] | ["-h"] | ["help"] =>
@@ -984,6 +1177,216 @@ def runCLI (args : List String) : IO UInt32 := do
       let normStr := match sp.norm with | .l2 => "ℓ₂" | .linf => "ℓ_∞"
       IO.println s!"  {name} (n={sp.n}, q={sp.q}, m={sp.effectiveM}, bound={Interval.formatRat sp.lengthBound 2}, norm={normStr})"
     return 0
+  | ["list-lpn-schemes"] =>
+    IO.println "Available LPN & Syndrome Decoding parameter presets (Classic LPN, Ferret/PCG, LWYY24, NIST Code-Based PQC):"
+    for (name, lp) in LPN.allPresets do
+      let mStr := if lp.m == 0 then "oo" else toString lp.m
+      IO.println s!"  {name} (n={lp.n}, m={mStr}, mod={lp.modulus.name}, noise={lp.noise.name}, form={lp.form.name})"
+    return 0
+  | "lpn" :: subcmd :: rest =>
+    match parseFlags rest {} with
+    | .error e => IO.eprintln s!"Error: {e}"; return 1
+    | .ok opts =>
+      let p := opts.lpnParams
+      match subcmd.toLower with
+      | "rough" =>
+        let rep := LPN.estimateRough p
+        if opts.jsonOutput then IO.println (lpnSummaryToJson rep) else printLPNSummary rep
+        return 0
+      | "full" =>
+        let rep := LPN.estimateFull p
+        if opts.jsonOutput then IO.println (lpnSummaryToJson rep) else printLPNSummary rep
+        return 0
+      | "tight" =>
+        let rep := LPN.estimateTight p
+        if opts.jsonOutput then IO.println (lpnSummaryToJson rep) else printLPNSummary rep
+        return 0
+      | "quantum" =>
+        let rep := LPN.estimateQuantum p
+        if opts.jsonOutput then IO.println (lpnSummaryToJson rep) else printLPNSummary rep
+        return 0
+      | other =>
+        let resOpt : Option LPN.LPNAttackResult :=
+          match other with
+          | "gauss" => some (LPN.estimateGauss p)
+          | "pooled_gauss" | "pooled-gauss" => some (LPN.estimatePooledGauss p)
+          | "bkw" | "lpn_bkw" => some (LPN.estimateLPNBKW p)
+          | "prange" => some (LPN.estimatePrange p)
+          | "stern" | "stern_dumer" | "dumer" => some (LPN.estimateSternDumer p)
+          | "bjmm" => some (LPN.estimateBJMM p)
+          | "both_may" | "both-may" => some (LPN.estimateBothMay p)
+          | "reg_isd" | "reg-isd" => some (LPN.estimateRegularISD p)
+          | "alg_rsd" | "alg-rsd" => some (LPN.estimateAlgebraicRSD p)
+          | "sd2" => some (LPN.estimateSD2 p)
+          | "dual3" => some (LPN.estimateDual3 p)
+          | "ring_halving" | "ring-halving" => some (LPN.estimateRingHalving p opts.quantum)
+          | "lattice" | "lwe_lattice" => some (LPN.estimateLPNViaLattice p opts.model)
+          | "qprange" => some (LPN.estimateQuantumPrange p)
+          | "qwalk_isd" => some (LPN.estimateQuantumWalkISD p)
+          | "qsieve_isd" => some (LPN.estimateQuantumSieveISD p)
+          | "qbkw" | "qbkw_lpn" => some (LPN.estimateQuantumBKW p)
+          | "qsd2" => some (LPN.estimateQuantumSD2 p)
+          | _ => none
+        match resOpt with
+        | none =>
+          IO.eprintln s!"Unknown lpn subcommand '{other}'. Use rough, full, tight, quantum, gauss, pooled_gauss, bkw, prange, stern, bjmm, both_may, reg_isd, alg_rsd, sd2, dual3, ring_halving, or lattice."
+          return 1
+        | some r =>
+          let s := summarizeLPNAttack r
+          if opts.jsonOutput then IO.println (attackToJson s)
+          else IO.println (EstimateReport.formatSummary s)
+          return 0
+  | "certify-lpn" :: rest =>
+    match parseFlags rest {} with
+    | .error e => IO.eprintln s!"Error: {e}"; return 1
+    | .ok opts =>
+      match opts.targetBits with
+      | none => IO.eprintln "Error: certify-lpn requires --bits <target>"; return 1
+      | some bits =>
+        let p := opts.lpnParams
+        let prec := opts.certPrecOpt.getD 16
+        let sd2Prec := max prec (if p.m ≥ 100000 then 40 else prec)
+        let incInfo := !opts.lpnNoInfo
+        let incPrange := !opts.lpnNoPrange
+        let incISD := !opts.lpnNoISD
+        let incBKW := !opts.lpnNoBKW
+        let incSD2 := !opts.lpnNoSD2
+        let okInfo := !incInfo || LPN.certifyInfoTheoreticLowerBound p bits opts.quantum prec
+        let okPrange := !incPrange || LPN.certifyPrangeUnbounded p bits opts.quantum prec
+        let okISD := !incISD || LPN.certifyISDUnbounded p bits opts.quantum prec
+        let okBKW := !incBKW || LPN.certifyLPNBKWUnbounded p bits opts.quantum prec
+        let okSD2 := !incSD2 || LPN.certifySD2Unbounded p bits opts.quantum sd2Prec
+        let allOk := okInfo && okPrange && okISD && okBKW && okSD2
+        let mStr := if p.m == 0 then "∞" else toString p.m
+        if opts.jsonOutput then
+          IO.println ("{" ++ s!"\"tag\": \"{jsonEscape p.tag}\", \"n\": {p.n}, \"m\": {if p.m == 0 then "null" else toString p.m}, \"target_bits\": {Interval.formatRat bits 2}, \"quantum\": {opts.quantum}, \"info\": {okInfo}, \"prange\": {okPrange}, \"isd\": {okISD}, \"bkw\": {okBKW}, \"sd2\": {okSD2}, \"certified\": {allOk}" ++ "}")
+        else
+          let qTag := if opts.quantum then "QUANTUM UNBOUNDED" else "UNBOUNDED"
+          IO.println s!"{qTag} LPN Certified Check (≥ 2^{Interval.formatRat bits 2}, prec={prec}):"
+          IO.println s!"  Instance     : {if p.tag.isEmpty then "custom" else p.tag} (n={p.n}, m={mStr}, mod={p.modulus.name}, noise={p.noise.name}, form={p.form.name})"
+          if incInfo then IO.println s!"  Info-Theor.  : {if okInfo then "PASS (Shannon/combinatorial entropy floor)" else "FAIL"}"
+          if incPrange then IO.println s!"  Prange       : {if okPrange then "PASS (unbounded ∀ N', ring-halving-safe)" else "FAIL"}"
+          if incISD then IO.println s!"  Gen. ISD     : {if okISD then "PASS (unbounded ∀ p, ∀ ℓ)" else "FAIL"}"
+          if incBKW then IO.println s!"  LPN-BKW      : {if okBKW then "PASS (unbounded ∀ a ≥ 1, ∀ b ≥ 1)" else "FAIL"}"
+          if incSD2 then IO.println s!"  SD 2.0       : {if okSD2 then s!"PASS (unbounded ∀ u ≤ n, ∀ w ≥ 1, prec={sd2Prec})" else "FAIL"}"
+          IO.println s!"  Status       : {if allOk then "CERTIFIED UNBOUNDED (PASS)" else "REJECTED"}"
+        if allOk then
+          match opts.emitCertPath with
+          | some path =>
+            let src := Certificate.emitLPNUnboundedCertificate p bits opts.quantum incInfo incPrange incISD incBKW incSD2 prec
+            IO.FS.writeFile path src
+            if !opts.jsonOutput then IO.println s!"  Certificate  : wrote {path}"
+          | none => pure ()
+          return 0
+        else
+          return 2
+  | "certify-hybrid-lwe-lpn" :: rest =>
+    match parseFlags rest {} with
+    | .error e => IO.eprintln s!"Error: {e}"; return 1
+    | .ok opts =>
+      match opts.lweBitsOpt, opts.lpnBitsOpt, opts.kBitsOpt, opts.targetBits with
+      | some lweBits, some lpnBits, some kBits, some bits =>
+        let prec := opts.certPrecOpt.getD 16
+        let okHybrid := LPNReductions.certifyHybridLWELPNSecurity lweBits lpnBits bits kBits prec
+        let lweBound := LPNReductions.translateHybridFromLWEBits lweBits
+        let lpnBound := LPNReductions.translateHybridFromLPNBits lpnBits kBits prec
+        let okSrcLWE : Bool := match opts.hybridLWEScheme with
+          | none => true
+          | some lp =>
+            PrimalUSVP.certifyLowerBoundAllModelsTrulyUnbounded lp opts.model lweBits true 16 prec ||
+            PrimalUSVP.certifyLowerBoundAllModelsTrulyUnbounded lp opts.model lweBits false 16 prec
+        let okSrcLPN : Bool := match opts.hybridLPNScheme with
+          | none => true
+          | some lpnP =>
+            LPN.certifyInfoTheoreticLowerBound lpnP lpnBits opts.quantum prec &&
+            LPN.certifyPrangeUnbounded lpnP lpnBits opts.quantum prec &&
+            LPN.certifyLPNBKWUnbounded lpnP lpnBits opts.quantum prec
+        let allOk := okHybrid && okSrcLWE && okSrcLPN
+        if opts.jsonOutput then
+          IO.println ("{" ++ s!"\"lwe_bits\": {Interval.formatRat lweBits 2}, \"lpn_bits\": {Interval.formatRat lpnBits 2}, \"k_bits\": {kBits}, \"target_bits\": {Interval.formatRat bits 2}, \"from_lwe_bits\": {Interval.formatRat lweBound 2}, \"from_lpn_bits\": {Interval.formatRat lpnBound 2}, \"hybrid_ok\": {okHybrid}, \"src_lwe_ok\": {okSrcLWE}, \"src_lpn_ok\": {okSrcLPN}, \"certified\": {allOk}" ++ "}")
+        else
+          IO.println s!"Dual-Assumption Hybrid LWE+LPN Certified Check (000063 Thm 6.1 & LWYY24 Thm 5, ≥ 2^{Interval.formatRat bits 2}):"
+          IO.println s!"  Parameters   : lweBits={Interval.formatRat lweBits 2}, lpnBits={Interval.formatRat lpnBits 2}, kBits={kBits}"
+          IO.println s!"  Bounds       : from_LWE=2^{Interval.formatRat lweBound 2} (0b loss), from_LPN=2^{Interval.formatRat lpnBound 2} (-log₂({kBits})b loss)"
+          IO.println s!"  Hybrid Check : {if okHybrid then "PASS (target ≤ max(lweBits, lpnBits - log₂ kBits))" else "FAIL"}"
+          match opts.hybridLWEScheme with
+          | some lp => IO.println s!"  Source LWE   : {if okSrcLWE then s!"PASS ({lp.tag}, {opts.model.name} unbounded uSVP ≥ {Interval.formatRat lweBits 2}b)" else s!"FAIL ({lp.tag})"}"
+          | none => pure ()
+          match opts.hybridLPNScheme with
+          | some lpnP => IO.println s!"  Source LPN   : {if okSrcLPN then s!"PASS ({lpnP.tag}, unbounded info+prange+bkw ≥ {Interval.formatRat lpnBits 2}b)" else s!"FAIL ({lpnP.tag})"}"
+          | none => pure ()
+          IO.println s!"  Status       : {if allOk then "CERTIFIED UNBOUNDED (PASS)" else "REJECTED"}"
+        if allOk then
+          match opts.emitCertPath with
+          | some path =>
+            let lweP := opts.hybridLWEScheme.getD opts.params
+            let lpnP := opts.hybridLPNScheme.getD opts.lpnParams
+            let src := Certificate.emitHybridLWELPNCertificate lweP lpnP opts.model lweBits lpnBits bits kBits opts.quantum prec opts.hybridLWEScheme.isSome opts.hybridLPNScheme.isSome
+            IO.FS.writeFile path src
+            if !opts.jsonOutput then IO.println s!"  Certificate  : wrote {path}"
+          | none => pure ()
+          return 0
+        else
+          return 2
+      | _, _, _, _ =>
+        IO.eprintln "Error: certify-hybrid-lwe-lpn requires --lwe-bits <B1> --lpn-bits <B2> --k-bits <k> --bits <B>"
+        return 1
+  | "certify-cheap-sampler" :: rest =>
+    match parseFlags rest {} with
+    | .error e => IO.eprintln s!"Error: {e}"; return 1
+    | .ok opts =>
+      match opts.srcBitsOpt, opts.targetBits, opts.lwrJ, opts.nuOpt with
+      | some srcBits, some bits, some jVal, some nu =>
+        let nVal := opts.params.n
+        let mVal := opts.params.m.getD 0
+        let prec := opts.certPrecOpt.getD 16
+        if mVal == 0 then
+          IO.eprintln "Error: certify-cheap-sampler requires finite --m <m>"
+          return 1
+        let resolved : Except String (Rat × Rat × Rat × Option (Rat × Nat × Rat)) :=
+          match opts.sigmaOpt, opts.tailBoundOpt with
+          | some sigma, some bCut =>
+            let delta := LPNReductions.discreteGaussianTailUpper sigma bCut prec
+            let (lV, bV, tV) := LPNReductions.truncatedGaussianTailCutParams delta mVal jVal
+            .ok (lV, bV, tV, some (sigma, bCut, delta))
+          | _, _ =>
+            match opts.cheapLOpt, opts.cheapBetaOpt, opts.cheapThetaOpt with
+            | some lV, some bV, some tV => .ok (lV, bV, tV, none)
+            | _, _, _ => .error "certify-cheap-sampler requires either (--sigma <r> --tail-bound <B>) or (--L <r> --beta <r> --theta <r>)"
+        match resolved with
+        | .error msg => IO.eprintln s!"Error: {msg}"; return 1
+        | .ok (lVal, betaVal, thetaVal, gaussInfo) =>
+          let ok := LPNReductions.certifyCheapSamplerSecurity srcBits bits nVal mVal jVal nu lVal betaVal thetaVal prec
+          let achieved := LPNReductions.translateCheapSamplerBits srcBits nVal mVal jVal nu lVal betaVal thetaVal prec
+          if opts.jsonOutput then
+            IO.println ("{" ++ s!"\"n\": {nVal}, \"m\": {mVal}, \"J\": {jVal}, \"nu\": {Interval.formatRat nu 6}, \"L\": {Interval.formatRat lVal 8}, \"beta\": {Interval.formatRat betaVal 8}, \"theta\": {Interval.formatRat thetaVal 4}, \"src_bits\": {Interval.formatRat srcBits 2}, \"target_bits\": {Interval.formatRat bits 2}, \"achieved_bits\": {Interval.formatRat achieved 4}, \"certified\": {ok}" ++ "}")
+          else
+            IO.println s!"CheapSampler Probabilistic Error Cancellation Check (000063 Thm 6.5, ≥ 2^{Interval.formatRat bits 2}):"
+            IO.println s!"  Parameters   : n={nVal}, m={mVal}, J={jVal}, ν={Interval.formatRat nu 6}, srcBits={Interval.formatRat srcBits 2}"
+            match gaussInfo with
+            | some (sigma, bCut, delta) =>
+              IO.println s!"  Gaussian Cut : σ={Interval.formatRat sigma 4}, ±B=±{bCut}, certified tail δ ≤ {Interval.formatRat delta 10}"
+            | none => pure ()
+            IO.println s!"  Signed Shift : L={Interval.formatRat lVal 8}, β={Interval.formatRat betaVal 8}, θ={Interval.formatRat thetaVal 4}"
+            IO.println s!"  Achieved LB  : ≥ 2^{Interval.formatRat achieved 4}"
+            IO.println s!"  Status       : {if ok then "CERTIFIED UNBOUNDED (PASS)" else "REJECTED"}"
+          if ok then
+            match opts.emitCertPath with
+            | some path =>
+              let src := match gaussInfo with
+                | some (sigma, bCut, _) =>
+                  Certificate.emitTruncatedGaussianTailCutCertificate srcBits bits nVal mVal jVal nu sigma bCut prec
+                | none =>
+                  Certificate.emitCheapSamplerCertificate srcBits bits nVal mVal jVal nu lVal betaVal thetaVal prec
+              IO.FS.writeFile path src
+              if !opts.jsonOutput then IO.println s!"  Certificate  : wrote {path}"
+            | none => pure ()
+            return 0
+          else
+            return 2
+      | _, _, _, _ =>
+        IO.eprintln "Error: certify-cheap-sampler requires --src-bits <B0> --bits <B> --n <n> --m <m> --j <J> --nu <r>"
+        return 1
   | "ntru" :: subcmd :: rest =>
     match parseFlags rest {} with
     | .error e => IO.eprintln s!"Error: {e}"; return 1
@@ -2541,7 +2944,8 @@ def runCLI (args : List String) : IO UInt32 := do
           | some b => b.lo
         let meetsTarget (p : LWEParams) (forceTight : Bool := false) : Bool :=
           evalSec p forceTight ≥ target && (!opts.certifyParams || certifyLWEUnbounded p target)
-        match goal.toLower with
+        let goalEff := if goal.toLower == "lpn-min-weight" then "lpn-min-noise" else goal.toLower
+        match goalEff with
         | "max-logq" =>
           -- Binary search for largest `logQ ∈ [8, 1024]` where `meetsTarget(q = 2^logQ)` holds
           let rec bsearchQ (lo hi best : Nat) : Nat :=
@@ -3108,8 +3512,172 @@ def runCLI (args : List String) : IO UInt32 := do
                 IO.FS.writeFile path src
                 IO.println s!"  Certificate     : wrote {path}"
             return 0
+        | "lpn-min-n" =>
+          let base := opts.lpnParams
+          let precLPN := opts.certPrecOpt.getD 16
+          let mkCandN (nVal : Nat) : LPN.LPNParams :=
+            if base.m == 0 then { base with n := nVal }
+            else
+              let n0 := max 1 base.n
+              let mScaled := max (nVal + 1) (base.m * nVal / n0)
+              let noiseScaled := match base.noise with
+                | .bernoulli tau => LPN.LPNNoiseModel.bernoulli tau
+                | .exactWeight t0 =>
+                  let tS := max 1 (min (mScaled - nVal) (t0 * nVal / n0))
+                  LPN.LPNNoiseModel.exactWeight tS
+                | .regularWeight t0 =>
+                  let tS := max 1 (min (mScaled - nVal) (t0 * nVal / n0))
+                  LPN.LPNNoiseModel.regularWeight tS
+              { base with n := nVal, m := mScaled, noise := noiseScaled }
+          let evalLPN (lp : LPN.LPNParams) : Rat :=
+            let rep :=
+              if opts.quantum then LPN.estimateQuantum lp
+              else if opts.tightSearch then LPN.estimateTight lp
+              else LPN.estimateFull lp
+            match rep.bestRopLog2 with
+            | none => 10000
+            | some b => b.lo
+          let certLPN (lp : LPN.LPNParams) : Bool :=
+            let sd2Prec := max precLPN (if lp.m ≥ 100000 then 40 else precLPN)
+            (opts.lpnNoInfo || LPN.certifyInfoTheoreticLowerBound lp target opts.quantum precLPN) &&
+            (opts.lpnNoPrange || LPN.certifyPrangeUnbounded lp target opts.quantum precLPN) &&
+            (opts.lpnNoISD || LPN.certifyISDUnbounded lp target opts.quantum precLPN) &&
+            (opts.lpnNoBKW || LPN.certifyLPNBKWUnbounded lp target opts.quantum precLPN) &&
+            (opts.lpnNoSD2 || LPN.certifySD2Unbounded lp target opts.quantum sd2Prec)
+          let hiN := max 8192 (base.n * 2)
+          let rec bsearchLPN (lo hi : Nat) (best : Option Nat) : Option Nat :=
+            if lo > hi then best
+            else
+              let mid := (lo + hi) / 2
+              let cand := mkCandN mid
+              let ok := evalLPN cand ≥ target && (!opts.certifyParams || certLPN cand)
+              if ok then
+                if mid ≤ lo then some mid else bsearchLPN lo (mid - 1) (some mid)
+              else bsearchLPN (mid + 1) hi best
+          termination_by hi + 1 - lo
+          match bsearchLPN 32 hiN none with
+          | none =>
+            IO.eprintln s!"No LPN dimension n ≤ {hiN} meets ≥ {Interval.formatRat target 2} bits."
+            return 2
+          | some bestN =>
+            let bestP := mkCandN bestN
+            let sec := evalLPN bestP
+            let certOk := if opts.certifyParams then certLPN bestP else false
+            let mStr := if bestP.m == 0 then "oo" else toString bestP.m
+            if opts.jsonOutput then
+              IO.println ("{" ++ s!"\"goal\": \"lpn-min-n\", \"min_n\": {bestN}, \"m\": {if bestP.m == 0 then "null" else toString bestP.m}, \"modulus\": \"{jsonEscape bestP.modulus.name}\", \"noise\": \"{jsonEscape bestP.noise.name}\", \"target_bits\": {Interval.formatRat target 2}, \"achieved_bits\": {Interval.formatRat sec 2}, \"certified_unbounded\": {certOk}" ++ "}")
+            else
+              IO.println s!"LPN Parameter Search (lpn-min-n, mod={bestP.modulus.name}, noise={bestP.noise.name}, target ≥ {Interval.formatRat target 2} bits):"
+              IO.println s!"  Minimum LPN n   : {bestN} (m={mStr})"
+              IO.println s!"  Achieved bits   : ≥ {Interval.formatRat sec 2}"
+              if opts.certifyParams then
+                IO.println s!"  Unbounded Cert  : {if certOk then "CERTIFIED UNBOUNDED (PASS)" else "FAILED"}"
+            if opts.certifyParams && certOk then
+              match opts.emitCertPath with
+              | none => pure ()
+              | some path =>
+                let src := Certificate.emitLPNUnboundedCertificate bestP target opts.quantum (!opts.lpnNoInfo) (!opts.lpnNoPrange) (!opts.lpnNoISD) (!opts.lpnNoBKW) (!opts.lpnNoSD2) precLPN
+                IO.FS.writeFile path src
+                IO.println s!"  Certificate     : wrote {path}"
+            return 0
+        | "lpn-min-noise" =>
+          let base := opts.lpnParams
+          let precLPN := opts.certPrecOpt.getD 16
+          let evalLPN (lp : LPN.LPNParams) : Rat :=
+            let rep :=
+              if opts.quantum then LPN.estimateQuantum lp
+              else if opts.tightSearch then LPN.estimateTight lp
+              else LPN.estimateFull lp
+            match rep.bestRopLog2 with
+            | none => 10000
+            | some b => b.lo
+          let certLPN (lp : LPN.LPNParams) : Bool :=
+            let sd2Prec := max precLPN (if lp.m ≥ 100000 then 40 else precLPN)
+            (opts.lpnNoInfo || LPN.certifyInfoTheoreticLowerBound lp target opts.quantum precLPN) &&
+            (opts.lpnNoPrange || LPN.certifyPrangeUnbounded lp target opts.quantum precLPN) &&
+            (opts.lpnNoISD || LPN.certifyISDUnbounded lp target opts.quantum precLPN) &&
+            (opts.lpnNoBKW || LPN.certifyLPNBKWUnbounded lp target opts.quantum precLPN) &&
+            (opts.lpnNoSD2 || LPN.certifySD2Unbounded lp target opts.quantum sd2Prec)
+          match base.noise with
+          | .bernoulli _ =>
+            let rec bsearchTau (lo hi : Nat) (best : Option Nat) : Option Nat :=
+              if lo > hi then best
+              else
+                let mid := (lo + hi) / 2
+                let tauCand : Rat := (mid : Rat) / 10000
+                let cand := { base with noise := .bernoulli tauCand }
+                let ok := evalLPN cand ≥ target && (!opts.certifyParams || certLPN cand)
+                if ok then
+                  if mid ≤ lo then some mid else bsearchTau lo (mid - 1) (some mid)
+                else bsearchTau (mid + 1) hi best
+            termination_by hi + 1 - lo
+            match bsearchTau 1 4900 none with
+            | none =>
+              IO.eprintln s!"No Bernoulli noise rate τ ≤ 0.49 meets ≥ {Interval.formatRat target 2} bits."
+              return 2
+            | some bestNum =>
+              let bestTau : Rat := (bestNum : Rat) / 10000
+              let bestP := { base with noise := .bernoulli bestTau }
+              let sec := evalLPN bestP
+              let certOk := if opts.certifyParams then certLPN bestP else false
+              if opts.jsonOutput then
+                IO.println ("{" ++ s!"\"goal\": \"lpn-min-noise\", \"n\": {bestP.n}, \"min_tau\": {Interval.formatRat bestTau 4}, \"target_bits\": {Interval.formatRat target 2}, \"achieved_bits\": {Interval.formatRat sec 2}, \"certified_unbounded\": {certOk}" ++ "}")
+              else
+                IO.println s!"LPN Parameter Search (lpn-min-noise Bernoulli, n={bestP.n}, mod={bestP.modulus.name}, target ≥ {Interval.formatRat target 2} bits):"
+                IO.println s!"  Minimum noise τ : {Interval.formatRat bestTau 4} ({bestNum}/10000)"
+                IO.println s!"  Achieved bits   : ≥ {Interval.formatRat sec 2}"
+                if opts.certifyParams then
+                  IO.println s!"  Unbounded Cert  : {if certOk then "CERTIFIED UNBOUNDED (PASS)" else "FAILED"}"
+              if opts.certifyParams && certOk then
+                match opts.emitCertPath with
+                | none => pure ()
+                | some path =>
+                  let src := Certificate.emitLPNUnboundedCertificate bestP target opts.quantum (!opts.lpnNoInfo) (!opts.lpnNoPrange) (!opts.lpnNoISD) (!opts.lpnNoBKW) (!opts.lpnNoSD2) precLPN
+                  IO.FS.writeFile path src
+                  IO.println s!"  Certificate     : wrote {path}"
+              return 0
+          | _ =>
+            let isReg := base.isRegular
+            let maxT := if base.m > base.n then max 1 (min (base.m - base.n) (base.m / 2)) else max 1 (base.n / 2)
+            let mkCandT (tVal : Nat) : LPN.LPNParams :=
+              { base with noise := if isReg then .regularWeight tVal else .exactWeight tVal }
+            let rec bsearchT (lo hi : Nat) (best : Option Nat) : Option Nat :=
+              if lo > hi then best
+              else
+                let mid := (lo + hi) / 2
+                let cand := mkCandT mid
+                let ok := evalLPN cand ≥ target && (!opts.certifyParams || certLPN cand)
+                if ok then
+                  if mid ≤ lo then some mid else bsearchT lo (mid - 1) (some mid)
+                else bsearchT (mid + 1) hi best
+            termination_by hi + 1 - lo
+            match bsearchT 1 maxT none with
+            | none =>
+              IO.eprintln s!"No LPN noise weight t ≤ {maxT} meets ≥ {Interval.formatRat target 2} bits."
+              return 2
+            | some bestT =>
+              let bestP := mkCandT bestT
+              let sec := evalLPN bestP
+              let certOk := if opts.certifyParams then certLPN bestP else false
+              let kindStr := if isReg then "regular" else "exact"
+              if opts.jsonOutput then
+                IO.println ("{" ++ s!"\"goal\": \"lpn-min-noise\", \"kind\": \"{kindStr}\", \"n\": {bestP.n}, \"m\": {bestP.m}, \"min_weight\": {bestT}, \"target_bits\": {Interval.formatRat target 2}, \"achieved_bits\": {Interval.formatRat sec 2}, \"certified_unbounded\": {certOk}" ++ "}")
+              else
+                IO.println s!"LPN Parameter Search (lpn-min-noise {kindStr}, n={bestP.n}, m={bestP.m}, mod={bestP.modulus.name}, target ≥ {Interval.formatRat target 2} bits):"
+                IO.println s!"  Minimum weight t: {bestT} ({kindStr})"
+                IO.println s!"  Achieved bits   : ≥ {Interval.formatRat sec 2}"
+                if opts.certifyParams then
+                  IO.println s!"  Unbounded Cert  : {if certOk then "CERTIFIED UNBOUNDED (PASS)" else "FAILED"}"
+              if opts.certifyParams && certOk then
+                match opts.emitCertPath with
+                | none => pure ()
+                | some path =>
+                  let src := Certificate.emitLPNUnboundedCertificate bestP target opts.quantum (!opts.lpnNoInfo) (!opts.lpnNoPrange) (!opts.lpnNoISD) (!opts.lpnNoBKW) (!opts.lpnNoSD2) precLPN
+                  IO.FS.writeFile path src
+                  IO.println s!"  Certificate     : wrote {path}"
+              return 0
         | other =>
-          IO.eprintln s!"Unknown find-params goal '{other}'. Use `max-logq`, `min-n`, `min-h`, `lwr-max-p`, `lwr-min-n`, `ntru-max-q`, `ntru-min-n`, `sis-max-bound`, or `sis-min-n`."
+          IO.eprintln s!"Unknown find-params goal '{other}'. Use `max-logq`, `min-n`, `min-h`, `lwr-max-p`, `lwr-min-n`, `ntru-max-q`, `ntru-min-n`, `sis-max-bound`, `sis-min-n`, `lpn-min-n`, or `lpn-min-noise`."
           return 1
   | "certify-core" :: rest =>
     match parseFlags rest {} with
