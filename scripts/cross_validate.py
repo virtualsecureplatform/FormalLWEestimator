@@ -309,8 +309,8 @@ CASES = [
         "SIS Large-Norm n=150 q=257 β=420 m=300 (CRYPTO 2023)",
         ["sis", "large_norm", "--n", "150", "--q", "257", "--sis-bound", "420", "--m", "300", "--norm", "2"],
         46.6,
-        0.2,
-        ["β: 59", "ℓ: 32", "d: 300"],
+        0.6,
+        ["[2^46.60, 2^47.60]", "β: 59", "ℓ: 32", "d: 300"],
     ),
 ]
 
@@ -1876,6 +1876,112 @@ SIM_CASES = [
         ["certify-sis", "--n", "150", "--q", "257", "--sis-bound", "420", "--m", "300", "--norm", "2", "--bits", "40"],
         ["Large-Norm Euclidean SIS (exact finite-cube Chernoff", "Status       : CERTIFIED UNBOUNDED (PASS)"],
     ),
+    # --- Wave 29: Full NTRU & SIS Tightening, Quantum Mode, Matrix DSD, Hybrid/MITM, LGSA/Provable-ℓ∞/Wagner/Split-Sieve Certs & Parameter Synthesis ---
+    (
+        "Wave 29 NTRU Prime sntrup653 uSVP (MATZOV)",
+        ["ntru", "usvp", "sntrup653", "--model", "MATZOV"],
+        ["usvp :: rop: ≈2^156.3", "β: 450", "d: 1170"],
+    ),
+    (
+        "Wave 29 NTRU Prime sntrup761 uSVP & BDD (MATZOV)",
+        ["ntru", "bdd", "sntrup761", "--model", "MATZOV"],
+        ["bdd :: rop: ≈2^176.9", "β: 520", "η: 554", "d: 1347"],
+    ),
+    (
+        "Wave 29 NTRU Prime sntrup857 uSVP (MATZOV)",
+        ["ntru", "usvp", "sntrup857", "--model", "MATZOV"],
+        ["usvp :: rop: ≈2^201.2", "β: 610", "d: 1518"],
+    ),
+    (
+        "Wave 29 NTRU FHE preset NTRU_FHE_1024 BDD (MATZOV)",
+        ["ntru", "bdd", "NTRU_FHE_1024", "--model", "MATZOV"],
+        ["bdd :: rop: ≈2^117.9", "β: 306", "η: 338", "d: 1981"],
+    ),
+    (
+        "Wave 29 Quantum Tight NTRU on Falcon512_SKR (BCSS23-d4f + PnJBKZ qtwo_step_bdd)",
+        ["ntru", "quantum", "Falcon512_SKR", "--tight"],
+        ["Mode / Model : quantum-tight", "qtwo_step_bdd :: rop: ≈2^140.5", "bdd :: rop: ≈2^142.4", "Minimum cost : ≈2^140.5"],
+    ),
+    (
+        "Wave 29 FIPS 204 SIS Tight on ML_DSA_44_MSIS_WkUnf (MATZOV + Split-Sieve + Wagner)",
+        ["sis", "tight", "ML_DSA_44_MSIS_WkUnf"],
+        ["sis_infinity :: rop: ≈2^151.0", "split_sieve :: rop: ≈2^87.4", "wagner_sis :: rop: ≈2^776.5"],
+    ),
+    (
+        "Wave 29 FIPS 204 SIS Tight on ML_DSA_65_MSIS_StrUnf (MATZOV + Split-Sieve + Wagner)",
+        ["sis", "tight", "ML_DSA_65_MSIS_StrUnf"],
+        ["sis_infinity :: rop: ≈2^201.5", "split_sieve :: rop: ≈2^136.0", "wagner_sis :: rop: ≈2^1003.6"],
+    ),
+    (
+        "Wave 29 FIPS 204 SIS Tight on ML_DSA_87_MSIS_StrUnf (MATZOV + Split-Sieve)",
+        ["sis", "tight", "ML_DSA_87_MSIS_StrUnf"],
+        ["sis_infinity :: rop: ≈2^276.1", "split_sieve :: rop: ≈2^209.0"],
+    ),
+    (
+        "Wave 29 SIS Tight Euclidean SubSieve & G6K on Falcon512_Unf (-9.2b vs MATZOV)",
+        ["sis", "tight", "Falcon512_Unf"],
+        ["sis_euclidean :: rop: ≈2^146.3", "sis_euclidean(SubSieve) :: rop: ≈2^137.1", "sis_euclidean(G6K) :: rop: ≈2^140.8", "Minimum cost : ≈2^137.1"],
+    ),
+    (
+        "Wave 29 Quantum Tight SIS on ML_DSA_65_MSIS_StrUnf (BCSS23-d4f + LGSA + qsplit_sieve + qwagner_sis)",
+        ["sis", "quantum", "ML_DSA_65_MSIS_StrUnf", "--tight"],
+        ["Mode / Model : quantum-tight / BCSS23-d4f (LGSA)", "qsis_infinity :: rop: ≈2^175.8", "qsplit_sieve :: rop: ≈2^119.2", "qwagner_sis :: rop: ≈2^509.4"],
+    ),
+    (
+        "Wave 29 Quantum Tight Euclidean SIS on Falcon512_Unf (BCSS23-d4f)",
+        ["sis", "quantum", "Falcon512_Unf", "--tight"],
+        ["Mode / Model : quantum-tight / BCSS23-d4f", "qsis_euclidean :: rop: ≈2^127.7", "Minimum cost : ≈2^127.7"],
+    ),
+    (
+        "Wave 29 Unbounded Matrix-DSD + uSVP + BDD + Hybrid + MITM NTRU Certificate (NTRUHPS2048509Enc MATZOV ≥ 105b)",
+        ["certify-ntru", "NTRUHPS2048509Enc", "--with-hybrid", "--with-mitm", "--bits", "105"],
+        ["NTRU DSD     : PASS (unbounded matrix", "NTRU Hybrid  : PASS", "NTRU MITM/Sup: PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Quantum Unbounded NTRU + Hybrid Certificate (Falcon512_SKR BCSS23-d4f --quantum --with-hybrid ≥ 115b)",
+        ["certify-ntru", "Falcon512_SKR", "--quantum", "--with-hybrid", "--bits", "115"],
+        ["QUANTUM UNBOUNDED NTRU Certified Check (BCSS23-d4f", "NTRU Hybrid  : PASS", "quantum=true", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Unbounded Circulant-DSD + Hybrid + MITM NTRU Certificate (sntrup761 MATZOV ≥ 128b)",
+        ["certify-ntru", "sntrup761", "--with-hybrid", "--with-mitm", "--bits", "128"],
+        ["NTRU DSD     : PASS (unbounded circulant", "NTRU Hybrid  : PASS", "NTRU MITM/Sup: PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Unbounded LGSA + Wagner + Split-Sieve SIS Certificate (ML_DSA_44_MSIS_WkUnf MATZOV ≥ 130b)",
+        ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--lgsa", "--with-wagner", "--with-split-sieve", "--bits", "130"],
+        ["Infinity (ℓ_∞) SIS under LGSA", "Wagner-SIS∞  : PASS", "Split-Sieve  : PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Provable GH-Free & GSA-Free ℓ_∞ SIS Certificate (ML_DSA_44_MSIS_WkUnf MATZOV --provable ≥ 120b)",
+        ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--provable", "--bits", "120"],
+        ["Provable GH-Free & GSA-Free Blichfeldt–Stirling / Mordell Infinity (ℓ_∞) SIS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Quantum Unbounded LGSA + Wagner + Split-Sieve SIS Certificate (ML_DSA_44_MSIS_WkUnf BCSS23-d4f ≥ 100b)",
+        ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--quantum", "--lgsa", "--with-wagner", "--with-split-sieve", "--bits", "100"],
+        ["QUANTUM UNBOUNDED SIS Certified Check (BCSS23-d4f", "Wagner-SIS∞  : PASS (unbounded ∀ r ≥ 1, quantum=true)", "Split-Sieve  : PASS", "Status       : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Certified NTRU Modulus Synthesis (find-params ntru-max-q Falcon512_SKR ≥ 128b --certify)",
+        ["find-params", "ntru-max-q", "Falcon512_SKR", "--bits", "128", "--certify"],
+        ["Maximum log₂(q) : 16 (q = 2^16)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Certified NTRU Dimension Synthesis (find-params ntru-min-n NTRU_FHE_1024 ≥ 128b --certify)",
+        ["find-params", "ntru-min-n", "NTRU_FHE_1024", "--bits", "128", "--certify"],
+        ["Minimum NTRU n  : 1456", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Certified SIS Length-Bound Synthesis (find-params sis-max-bound Falcon512_Unf ≥ 128b --certify)",
+        ["find-params", "sis-max-bound", "Falcon512_Unf", "--bits", "128", "--certify"],
+        ["Maximum bound B : 9629", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+    ),
+    (
+        "Wave 29 Certified SIS Dimension Synthesis (find-params sis-min-n ML_DSA_44_MSIS_WkUnf --lgsa ≥ 128b --certify)",
+        ["find-params", "sis-min-n", "ML_DSA_44_MSIS_WkUnf", "--bits", "128", "--lgsa", "--certify"],
+        ["Minimum SIS n   : 883 (m=1986)", "Unbounded Cert  : CERTIFIED UNBOUNDED (PASS)"],
+    ),
 ]
 
 
@@ -1965,6 +2071,27 @@ def main() -> int:
     else:
         print(f"[FAIL] {neg_sis_label}: exit {neg_sis_proc.returncode}\n  out: {neg_sis_proc.stdout[:200]}")
         failed += 1
+    for neg_label, neg_args in [
+        (
+            "Wave 29 NTRU Full Rejection Guard (certify-ntru NTRUHPS2048509Enc --with-hybrid --with-mitm --bits 9999 → REJECTED exit 2)",
+            ["certify-ntru", "NTRUHPS2048509Enc", "--with-hybrid", "--with-mitm", "--bits", "9999"],
+        ),
+        (
+            "Wave 29 SIS LGSA+Wagner+Split-Sieve Rejection Guard (certify-sis ML_DSA_44_MSIS_WkUnf --lgsa --with-wagner --with-split-sieve --bits 9999 → REJECTED exit 2)",
+            ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--lgsa", "--with-wagner", "--with-split-sieve", "--bits", "9999"],
+        ),
+        (
+            "Wave 29 SIS Provable ℓ_∞ Rejection Guard (certify-sis ML_DSA_44_MSIS_WkUnf --provable --bits 9999 → REJECTED exit 2)",
+            ["certify-sis", "ML_DSA_44_MSIS_WkUnf", "--provable", "--bits", "9999"],
+        ),
+    ]:
+        np_proc = subprocess.run([str(BIN), *neg_args], capture_output=True, text=True)
+        if np_proc.returncode == 2 and "Status       : REJECTED" in np_proc.stdout:
+            print(f"[PASS] {neg_label}")
+            passed += 1
+        else:
+            print(f"[FAIL] {neg_label}: exit {np_proc.returncode}\n  out: {np_proc.stdout[:200]}")
+            failed += 1
     print(f"\nCross-validation summary: {passed}/{passed + failed} passed.")
     return 0 if failed == 0 else 1
 

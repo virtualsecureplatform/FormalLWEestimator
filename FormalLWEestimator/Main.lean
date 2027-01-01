@@ -31,8 +31,8 @@ Usage:
   lwe-estimate tight   <scheme | custom-flags> [--model <model>] [--simulator <gsa|cn11|cn11_nq|zgsa|lgsa|pnj-bkz|li-nguyen|sdbkz|bsw18>] [--jump <J>] [--max-mem <bits>] [--json]
   lwe-estimate quantum <scheme | custom-flags> [--tight] [--simulator <sim>] [--qram|--no-qram] [--with-hybrid] [--max-mem <bits>] [--json]
   lwe-estimate lwr <rough|full|tight|sinc> <lwr-scheme | custom-flags> [--lwr-mode <mode>] [--model <model>] [--simulator <sim>] [--with-hybrid] [--max-mem <bits>] [--json]
-  lwe-estimate ntru <rough|full|tight|usvp|dsd|bdd|hybrid|mitm> <ntru-scheme | custom-flags> [--ntru-type <matrix|circulant|fixed>] [--model <model>] [--simulator <sim>] [--json]
-  lwe-estimate sis <rough|full|tight|lattice|large_norm> <sis-scheme | custom-flags> [--sis-bound <B>] [--norm <2|oo>] [--model <model>] [--simulator <gsa|lgsa|cn11|zgsa>] [--exact-lift] [--json]
+  lwe-estimate ntru <rough|full|tight|quantum|usvp|dsd|bdd|hybrid|mitm> <ntru-scheme | custom-flags> [--ntru-type <matrix|circulant|fixed>] [--model <model>] [--simulator <sim>] [--tight] [--qram|--no-qram] [--json]
+  lwe-estimate sis <rough|full|tight|quantum|lattice|large_norm> <sis-scheme | custom-flags> [--sis-bound <B>] [--norm <2|oo>] [--model <model>] [--simulator <gsa|lgsa|cn11|zgsa>] [--tight] [--exact-lift] [--json]
   lwe-estimate attack <usvp|prob_usvp|refined_usvp|too_many_hints|slide_rlb|wang24_pnjbkz|lsf_tradeoff|qram_sieve|bdd|two_step_bdd|two_step_lb|two_step_lb_d4f|two_step_egv|qtwo_step_bdd|qtwo_step_egv|module_bkz|mprimal_sim|galois_module|ideal_rep_bdd|kcov_rlwe|module_enum|subfield_ntru|ntru_fatigue|split_sieve|wagner_sis|bdd_hybrid|bdd_mitm_hybrid|gv_batched|block_hybrid|block_mitm|qblock_hybrid|primal_meet_lwe|rot_primal_meet_lwe|qrot_primal_meet_lwe|drop_and_solve|edrop_and_solve|egv|gv|ehg|ehg_unbal|hg|qegv|qehg|dual|dual_hybrid|qdual_hybrid|rot_dual_hybrid|dual_enum|dual_exact_enum|qaug_dual|dual_coding|dual_hybrid_arb|dual_meet_lwe|dual_mitm_fhe|rot_dual_mitm_fhe|dual_ms_lsc|rot_dual_ms_lsc|qdual_ms_lsc|qrot_dual_ms_lsc|dual_provable|dual_provable_ms|dual_provable_lams|dual_provable_fft|dual_provable_proj|dual_sieve_check|bkw|bkw_sieve|kf15_bkw|q_bkw|arora-gb|cfr_algebraic|may21_mitm|may21_rep1|km21_lsh_mitm> <scheme | custom-flags> [--model <model>] [--simulator <gsa|cn11|cn11_nq|zgsa|lgsa|pnj-bkz|li-nguyen|sdbkz|bsw18>] [--jump <J>] [--conductor <c>] [--galois-order <g>] [--linf-bound <s>] [--qram|--no-qram] [--max-qram <bits>] [--max-mem <bits>] [--mem-cost-exp <r>] [--json]
   lwe-estimate simulate <gsa|cn11|cn11_nq|zgsa|lgsa|pnj-bkz|li-nguyen|sdbkz|bsw18|mbkz> --d <d> --n <n> --q <q> --beta <beta> [--conductor <c>] [--jump <J>] [--xi <r>] [--tau <r|none>] [--dual]
   lwe-estimate certify             <scheme | custom-flags> --bits <B> [--model <model>] [--max-beta <M>] [--emit-cert <path.lean>]
@@ -44,9 +44,9 @@ Usage:
   lwe-estimate certify-provable-dual <scheme | custom-flags> --bits <B> [--model <model>] [--max-beta <M>] [--general] [--classic] [--unbounded] [--small-secret-mod <p>] [--emit-cert <path.lean>]
   lwe-estimate certify-provable-primal <scheme | custom-flags> --bits <B> [--model <model>] [--emit-cert <path.lean>]
   lwe-estimate certify-lwr         <lwr-scheme | custom-flags> --bits <B> [--lwr-mode <mode>] [--model <model>] [--max-beta <M>] [--renyi] [--unbounded] [--with-twostep] [--d4f] [--emit-cert <path.lean>]
-  lwe-estimate certify-ntru        <ntru-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--emit-cert <path.lean>]
-  lwe-estimate certify-sis         <sis-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--unbounded-m] [--emit-cert <path.lean>]
-  lwe-estimate find-params  <max-logq|min-n|min-h|lwr-max-p|lwr-min-n> <scheme | custom-flags> --bits <B> [--model <model>] [--tight] [--certify] [--emit-cert <path.lean>] [--lwr-mode <mode>] [--simulator <sim>] [--max-mem <bits>] [--quantum] [--json]
+  lwe-estimate certify-ntru        <ntru-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--with-hybrid] [--with-mitm] [--quantum] [--emit-cert <path.lean>]
+  lwe-estimate certify-sis         <sis-scheme | custom-flags> --bits <B> [--model <model>] [--provable] [--lgsa] [--with-wagner] [--with-split-sieve] [--no-d4f] [--quantum] [--unbounded-m] [--emit-cert <path.lean>]
+  lwe-estimate find-params  <max-logq|min-n|min-h|lwr-max-p|lwr-min-n|ntru-max-q|ntru-min-n|sis-max-bound|sis-min-n> <scheme | custom-flags> --bits <B> [--model <model>] [--tight] [--certify] [--emit-cert <path.lean>] [--lwr-mode <mode>] [--simulator <sim>] [--provable] [--lgsa] [--unbounded-m] [--max-mem <bits>] [--quantum] [--json]
 
 Custom parameter flags (instead of or overriding a named scheme):
   --n <nat>               LWE dimension n
@@ -81,7 +81,12 @@ Custom parameter flags (instead of or overriding a named scheme):
   --ntru-type <type>      matrix | circulant | fixed (for ntru / certify-ntru)
   --sis-bound <rat>       SIS admissible solution norm bound β (alias: --length-bound)
   --norm <norm>           2 | l2 | oo | inf | linf (for sis / certify-sis)
-  --provable              Use GH-free & GSA-free Blichfeldt–Stirling / Mordell certifier (certify-ntru / certify-sis)
+  --provable              Use GH-free & GSA-free Blichfeldt–Stirling / Mordell certifier (certify-ntru / certify-sis ℓ₂ & ℓ_∞)
+  --lgsa                  Use Dilithium LGSA q-ary plateau certifier on ℓ_∞ SIS (certify-sis / find-params sis-*)
+  --with-mitm             Include kernel-certified NTRU secret-support & May21 Rep-0 MITM check (certify-ntru)
+  --with-wagner           Include kernel-certified Wagner-SIS_∞ check on ℓ_∞ SIS (certify-sis)
+  --with-split-sieve      Include kernel-certified Ramakrishna Split-Sieve check on ℓ_∞ SIS (certify-sis)
+  --no-d4f                Disable d4f in Split-Sieve certification (certify-sis --with-split-sieve)
   --unbounded-m           Certify Euclidean SIS across all sample counts d ≥ max(n+1, β) (certify-sis)
   --exact-lift            Use exact discrete convolution for sis large_norm lifting probability
   --jump <J>              Pump-and-Jump step size J >= 1 for pnj-bkz (default: auto)
@@ -315,6 +320,11 @@ private structure ParsedOpts where
   unboundedM : Bool := false
   exactLift : Bool := false
   explicitSim : Bool := false
+  withMITM : Bool := false
+  useLGSA : Bool := false
+  withWagner : Bool := false
+  withSplitSieve : Bool := false
+  noD4f : Bool := false
   lwrOffsetExplicit : Bool := false
   lwrModeName : String := "one-unknown"
   lwrPsi : NoiseDist := .centeredBinomial 2
@@ -607,6 +617,16 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
     | none => .error s!"Invalid --norm value (expected 2|l2|oo|inf|linf): {val}"
   | "--provable" :: rest =>
     parseFlags rest { acc with provableCert := true }
+  | "--lgsa" :: rest =>
+    parseFlags rest { acc with useLGSA := true }
+  | "--with-mitm" :: rest =>
+    parseFlags rest { acc with withMITM := true }
+  | "--with-wagner" :: rest =>
+    parseFlags rest { acc with withWagner := true }
+  | "--with-split-sieve" :: rest =>
+    parseFlags rest { acc with withSplitSieve := true }
+  | "--no-d4f" :: rest =>
+    parseFlags rest { acc with noD4f := true }
   | "--unbounded-m" :: rest =>
     parseFlags rest { acc with unboundedM := true }
   | "--exact-lift" :: rest =>
@@ -727,18 +747,26 @@ private partial def parseFlags (args : List String) (acc : ParsedOpts) : Except 
     if tok.startsWith "--" then
       .error s!"Unknown or incomplete option: {tok}"
     else
-      match NTRU.lookupPreset tok with
-      | some np => parseFlags rest { acc with ntruParams := np, hasNTRUParams := true }
-      | none =>
-        match SIS.lookupPreset tok with
-        | some sp => parseFlags rest { acc with sisParams := sp, hasSISParams := true }
-        | none =>
-          match lookupLWRScheme tok with
-          | some lp => parseFlags rest { acc with lwrParams := lp, hasLWRParams := true }
-          | none =>
-            match lookupScheme tok with
-            | some p => parseFlags rest { acc with params := p, hasParams := true }
-            | none => .error s!"Unknown scheme '{tok}'. Run `list-schemes`, `list-lwr-schemes`, `list-ntru-schemes`, or `list-sis-schemes`."
+      let optNTRU := NTRU.lookupPreset tok
+      let optSIS := SIS.lookupPreset tok
+      let optLWR := lookupLWRScheme tok
+      let optLWE := lookupScheme tok
+      if optNTRU.isNone && optSIS.isNone && optLWR.isNone && optLWE.isNone then
+        .error s!"Unknown scheme '{tok}'. Run `list-schemes`, `list-lwr-schemes`, `list-ntru-schemes`, or `list-sis-schemes`."
+      else
+        let acc1 := match optNTRU with
+          | some np => { acc with ntruParams := np, hasNTRUParams := true }
+          | none => acc
+        let acc2 := match optSIS with
+          | some sp => { acc1 with sisParams := sp, hasSISParams := true }
+          | none => acc1
+        let acc3 := match optLWR with
+          | some lp => { acc2 with lwrParams := lp, hasLWRParams := true }
+          | none => acc2
+        let acc4 := match optLWE with
+          | some p => { acc3 with params := p, hasParams := true }
+          | none => acc3
+        parseFlags rest acc4
 
 private def ringMeta (p : LWEParams) : String :=
   if p.ringDegree > 1 then
@@ -883,11 +911,27 @@ private def summarizeSISLargeNorm (r : SIS.SISLargeNormResult) : AttackSummary :
   , details := s!"red: ≈2^{Interval.formatRat r.redLog2.mid 1}, sieve: ≈2^{Interval.formatRat r.sieveLog2.mid 1}, β: {r.beta}, η: {r.eta}, ℓ: {r.ell}, d: {r.d}, prob: ≈2^{Interval.formatRat r.probLog2.mid 1}, ↻: ≈2^{Interval.formatRat r.repeatLog2.mid 1}" }
 
 private def sisSummaryAttacks (s : SIS.SISEstimateSummary) : List AttackSummary :=
-  (match s.euclidean with | some r => [summarizeSISEuclidean r] | none => []) ++
-  (match s.infinity with | some r => [summarizeSISInfinity r] | none => []) ++
-  (match s.largeNorm with | some r => [summarizeSISLargeNorm r] | none => []) ++
-  (match s.splitSieve with | some r => [summarizeSplitSieve r] | none => []) ++
-  (match s.wagnerSIS with | some r => [summarizeWagnerSIS r] | none => [])
+  let eucName := if s.quantumMode then "qsis_euclidean" else "sis_euclidean"
+  let infName := if s.quantumMode then "qsis_infinity" else "sis_infinity"
+  let infLGSAName := if s.quantumMode then "qsis_infinity_lgsa" else "sis_infinity_lgsa"
+  let lnName := if s.quantumMode then "qsis_large_norm" else "sis_large_norm"
+  let ssName := if s.quantumMode then "qsplit_sieve" else "split_sieve"
+  let wgName := if s.quantumMode then "qwagner_sis" else "wagner_sis"
+  let infLGSAList :=
+    match s.infinityLGSA, s.infinity with
+    | some rL, some r0 =>
+      if rL.beta == r0.beta && rL.d == r0.d && rL.zeta == r0.zeta && rL.ropLog2 == r0.ropLog2 then []
+      else [{ summarizeSISInfinity rL with name := infLGSAName }]
+    | some rL, none => [{ summarizeSISInfinity rL with name := infLGSAName }]
+    | none, _ => []
+  (match s.euclidean with | some r => [{ summarizeSISEuclidean r with name := eucName }] | none => []) ++
+  (match s.tightEuclideanSubSieve with | some r => [{ summarizeSISEuclidean r with name := "sis_euclidean(SubSieve)" }] | none => []) ++
+  (match s.tightEuclideanG6K with | some r => [{ summarizeSISEuclidean r with name := "sis_euclidean(G6K)" }] | none => []) ++
+  (match s.infinity with | some r => [{ summarizeSISInfinity r with name := infName }] | none => []) ++
+  infLGSAList ++
+  (match s.largeNorm with | some r => [{ summarizeSISLargeNorm r with name := lnName }] | none => []) ++
+  (match s.splitSieve with | some r => [{ summarizeSplitSieve r with name := ssName }] | none => []) ++
+  (match s.wagnerSIS with | some r => [{ summarizeWagnerSIS r with name := wgName }] | none => [])
 
 private def sisSummaryToJson (s : SIS.SISEstimateSummary) (mode : String) (model : RedCostModel)
     (shape : SIS.SISShapeModel) : String :=
@@ -896,7 +940,7 @@ private def sisSummaryToJson (s : SIS.SISEstimateSummary) (mode : String) (model
   let bestJson := match s.bestRopLog2 with
     | none => "\"min_rop_mid\": null, \"min_rop_lo\": null, \"min_rop_hi\": null"
     | some b => s!"\"min_rop_mid\": {Interval.formatRat b.mid 4}, \"min_rop_lo\": {Interval.formatRat b.lo 4}, \"min_rop_hi\": {Interval.formatRat b.hi 4}"
-  "{" ++ s!"\"tag\": \"{jsonEscape s.params.tag}\", \"n\": {s.params.n}, \"q\": {s.params.q}, \"m\": {s.params.effectiveM}, \"length_bound\": {Interval.formatRat s.params.lengthBound 4}, \"norm\": \"{normStr}\", \"mode\": \"{jsonEscape mode}\", \"model\": \"{jsonEscape model.name}\", \"shape\": \"{shape.name}\", \"best_attack\": \"{jsonEscape s.bestAttack}\", {bestJson}, \"attacks\": [{atksJson}]" ++ "}"
+  "{" ++ s!"\"tag\": \"{jsonEscape s.params.tag}\", \"n\": {s.params.n}, \"q\": {s.params.q}, \"m\": {s.params.effectiveM}, \"length_bound\": {Interval.formatRat s.params.lengthBound 4}, \"norm\": \"{normStr}\", \"mode\": \"{jsonEscape mode}\", \"quantum\": {s.quantumMode}, \"model\": \"{jsonEscape model.name}\", \"shape\": \"{shape.name}\", \"best_attack\": \"{jsonEscape s.bestAttack}\", {bestJson}, \"attacks\": [{atksJson}]" ++ "}"
 
 private def printSISSummary (s : SIS.SISEstimateSummary) (mode : String) (model : RedCostModel)
     (shape : SIS.SISShapeModel) : IO Unit := do
@@ -960,6 +1004,13 @@ def runCLI (args : List String) : IO UInt32 := do
         if opts.jsonOutput then IO.println (ntruReportToJson rep)
         else printNTRUReport rep
         return 0
+      | "quantum" =>
+        let qModel := if opts.explicitModel then opts.model else RedCostModel.BCSS23_d4f
+        let qSim := if opts.explicitSim then opts.simulator else SimulatorKind.pnjBkz 0
+        let rep := NTRU.estimateQuantum opts.ntruParams opts.tightSearch qModel qSim opts.qram
+        if opts.jsonOutput then IO.println (ntruReportToJson rep)
+        else printNTRUReport rep
+        return 0
       | "usvp" =>
         let s := NTRU.summarizeUSVP (NTRU.estimateUSVP opts.ntruParams opts.model opts.simulator)
         if opts.jsonOutput then IO.println (ntruAttackToJson s)
@@ -986,7 +1037,7 @@ def runCLI (args : List String) : IO UInt32 := do
         else IO.println (NTRU.NTRUEstimateReport.formatSummary s)
         return 0
       | other =>
-        IO.eprintln s!"Unknown ntru subcommand '{other}'. Use rough, full, tight, usvp, dsd, bdd, hybrid, or mitm."
+        IO.eprintln s!"Unknown ntru subcommand '{other}'. Use rough, full, tight, quantum, usvp, dsd, bdd, hybrid, or mitm."
         return 1
   | "sis" :: subcmd :: rest =>
     match parseFlags rest {} with
@@ -1010,6 +1061,14 @@ def runCLI (args : List String) : IO UInt32 := do
         if opts.jsonOutput then IO.println (sisSummaryToJson rep "tight" opts.model shape)
         else printSISSummary rep "tight" opts.model shape
         return 0
+      | "quantum" =>
+        let qModel := if opts.explicitModel then opts.model else RedCostModel.BCSS23_d4f
+        let qShape := if opts.explicitSim then shape else SIS.SISShapeModel.lgsa
+        let rep := SIS.estimateQuantum opts.sisParams opts.tightSearch qModel qShape
+        let modeStr := if opts.tightSearch then "quantum-tight" else "quantum"
+        if opts.jsonOutput then IO.println (sisSummaryToJson rep modeStr qModel qShape)
+        else printSISSummary rep modeStr qModel qShape
+        return 0
       | "lattice" =>
         let s := match opts.sisParams.norm with
           | .l2 => summarizeSISEuclidean (SIS.estimateEuclidean opts.sisParams opts.model)
@@ -1024,7 +1083,7 @@ def runCLI (args : List String) : IO UInt32 := do
         else IO.println (EstimateReport.formatSummary s)
         return 0
       | other =>
-        IO.eprintln s!"Unknown sis subcommand '{other}'. Use rough, full, tight, lattice, or large_norm."
+        IO.eprintln s!"Unknown sis subcommand '{other}'. Use rough, full, tight, quantum, lattice, or large_norm."
         return 1
   | "certify-ntru" :: rest =>
     match parseFlags rest {} with
@@ -1035,18 +1094,39 @@ def runCLI (args : List String) : IO UInt32 := do
       | some bits =>
         let certPrec : Nat := 16
         let p := opts.ntruParams
+        let mEff : RedCostModel :=
+          if opts.quantum && !opts.explicitModel then RedCostModel.BCSS23_d4f else opts.model
+        let qEff : Bool := opts.quantum || mEff.isQuantum
         let okPre := NTRU.precomputeGuard p certPrec
+        let pNorm := p.normalize certPrec
+        let rawH : Rat := pNorm.xs.jointMinEntropyBits pNorm.n certPrec
+        let hSplitBits : Rat := if rawH ≤ 0 then 1 / 1000000 else rawH
+        let guessScale : Rat := if qEff then 1 / 2 else 1
+        let ampScale : Rat := if qEff then 1 / 2 else 1
+        let useRingRot : Bool := p.ntruType != .matrix
+        let okHyb : Bool :=
+          if !opts.withHybrid then true
+          else okPre &&
+            (NTRU.certifyHybridUnbounded p mEff bits hSplitBits guessScale useRingRot 16 16 16 certPrec ampScale ||
+             NTRU.certifyHybridUnbounded p mEff bits hSplitBits guessScale useRingRot 8 16 16 certPrec ampScale)
+        let okMitm : Bool :=
+          if !opts.withMITM then true
+          else NTRU.certifyMITMAndSupportUnbounded p bits qEff certPrec
         if opts.provableCert then
-          let okProv := okPre && NTRU.certifyUSVPProvableProfileUnbounded p opts.model bits 16 certPrec
-          IO.println s!"UNBOUNDED Provable NTRU Certified Check (Blichfeldt–Stirling / Mordell GH-Free & GSA-Free, {opts.model.name}, ∀ β ≥ 2, ≥ 2^{Interval.formatRat bits 2}):"
+          let okProv := okPre && NTRU.certifyUSVPProvableProfileUnbounded p mEff bits 16 certPrec
+          IO.println s!"UNBOUNDED Provable NTRU Certified Check (Blichfeldt–Stirling / Mordell GH-Free & GSA-Free, {mEff.name}, ∀ β ≥ 2, ≥ 2^{Interval.formatRat bits 2}):"
           IO.println s!"  Instance     : {if p.tag.isEmpty then "custom" else p.tag} (n={p.n}, q={p.q}, type={p.ntruType.name})"
           IO.println s!"  Precompute   : {if okPre then "PASS" else "FAIL"}"
           IO.println s!"  Provable uSVP: {if okProv then "PASS (GH-free & GSA-free ∀ β ≥ 2, ∀ d ∈ [max n β, 2n])" else "FAIL"}"
-          if okProv then
+          if opts.withHybrid then
+            IO.println s!"  NTRU Hybrid  : {if okHyb then s!"PASS (unbounded ∀ ζ ≤ n, H_∞ ≥ {Interval.formatRat hSplitBits 3}b, rot={useRingRot}, quantum={qEff})" else "FAIL"}"
+          if opts.withMITM then
+            IO.println s!"  NTRU MITM/Sup: {if okMitm then s!"PASS (exact support + May21 Rep-0, quantum={qEff})" else "FAIL"}"
+          if okProv && okHyb && okMitm then
             IO.println "  Status       : CERTIFIED UNBOUNDED (PASS)"
             match opts.emitCertPath with
             | some path =>
-              let src := Certificate.emitNTRUUnboundedCertificate p opts.model bits true false false 16 certPrec
+              let src := Certificate.emitNTRUUnboundedCertificate p mEff bits true false false 16 certPrec opts.withHybrid opts.withMITM qEff
               IO.FS.writeFile path src
               IO.println s!"  Certificate  : wrote {path}"
             | none => pure ()
@@ -1055,20 +1135,25 @@ def runCLI (args : List String) : IO UInt32 := do
             IO.println "  Status       : REJECTED"
             return 2
         else
-          let okUsvp := okPre && NTRU.certifyUSVPUnbounded p opts.model bits 16 certPrec
-          let okBdd := okPre && NTRU.certifyBDDUnbounded p opts.model bits 16 16 certPrec
-          let okDsd := okPre && NTRU.certifyDSDUnbounded p opts.model bits 16 certPrec
-          IO.println s!"UNBOUNDED NTRU Certified Check ({opts.model.name}, homogeneous GSA, ∀ β ≥ 2, ≥ 2^{Interval.formatRat bits 2}):"
+          let okUsvp := okPre && NTRU.certifyUSVPUnbounded p mEff bits 16 certPrec
+          let okBdd := okPre && NTRU.certifyBDDUnbounded p mEff bits 16 16 certPrec
+          let okDsd := okPre && NTRU.certifyDSDUnbounded p mEff bits 16 certPrec
+          let qTag := if qEff then "QUANTUM UNBOUNDED" else "UNBOUNDED"
+          IO.println s!"{qTag} NTRU Certified Check ({mEff.name}, homogeneous GSA, ∀ β ≥ 2, ≥ 2^{Interval.formatRat bits 2}):"
           IO.println s!"  Instance     : {if p.tag.isEmpty then "custom" else p.tag} (n={p.n}, q={p.q}, type={p.ntruType.name})"
           IO.println s!"  Precompute   : {if okPre then "PASS" else "FAIL"}"
           IO.println s!"  NTRU uSVP    : {if okUsvp then "PASS (unbounded ∀ β ≥ 2, ∀ d ∈ [max n β, 2n])" else "FAIL"}"
           IO.println s!"  NTRU BDD     : {if okBdd then "PASS (unbounded ∀ β ≥ 2, ∀ η ≥ 2, ∀ d)" else "FAIL"}"
-          IO.println s!"  NTRU DSD     : {if okDsd then "PASS (unbounded ∀ β ∈ [2, 2n], ∀ k ∈ [1, n])" else "SKIP/BELOW"}"
-          if okPre && okUsvp && okBdd then
+          IO.println s!"  NTRU DSD     : {if okDsd then s!"PASS (unbounded {p.ntruType.name} ∀ β ∈ [2, 2n], ∀ k ∈ [1, n])" else "SKIP/BELOW"}"
+          if opts.withHybrid then
+            IO.println s!"  NTRU Hybrid  : {if okHyb then s!"PASS (unbounded ∀ ζ ≤ n, H_∞ ≥ {Interval.formatRat hSplitBits 3}b, rot={useRingRot}, quantum={qEff})" else "FAIL"}"
+          if opts.withMITM then
+            IO.println s!"  NTRU MITM/Sup: {if okMitm then s!"PASS (exact support + May21 Rep-0, quantum={qEff})" else "FAIL"}"
+          if okPre && okUsvp && okBdd && okHyb && okMitm then
             IO.println "  Status       : CERTIFIED UNBOUNDED (PASS)"
             match opts.emitCertPath with
             | some path =>
-              let src := Certificate.emitNTRUUnboundedCertificate p opts.model bits false true okDsd 16 certPrec
+              let src := Certificate.emitNTRUUnboundedCertificate p mEff bits false true okDsd 16 certPrec opts.withHybrid opts.withMITM qEff
               IO.FS.writeFile path src
               IO.println s!"  Certificate  : wrote {path}"
             | none => pure ()
@@ -1085,30 +1170,54 @@ def runCLI (args : List String) : IO UInt32 := do
       | some bits =>
         let certPrec : Nat := 16
         let p := opts.sisParams
+        let mEff : RedCostModel :=
+          if opts.quantum && !opts.explicitModel then RedCostModel.BCSS23_d4f else opts.model
+        let qEff : Bool := opts.quantum || mEff.isQuantum
+        let splitUseD4f : Bool := !opts.noD4f
         let normStr := match p.norm with | .l2 => "ℓ₂" | .linf => "ℓ_∞"
-        let (regime, ok) :=
+        let (regime, okBase) :=
           match p.norm with
           | .l2 =>
             if p.lengthBound > (p.q : Rat) then
               ("Large-Norm Euclidean SIS (exact finite-cube Chernoff over Fin nQ → ZMod q)",
-               SIS.certifyLargeNormUnbounded p opts.model bits (99 / 100) 16 certPrec)
+               SIS.certifyLargeNormUnbounded p mEff bits (99 / 100) 16 certPrec)
             else if opts.provableCert then
               (s!"Provable GH-Free & GSA-Free Blichfeldt–Stirling / Mordell Euclidean SIS ({if opts.unboundedM then "∀ d" else "d ≤ m"})",
-               SIS.certifyEuclideanProvableUnbounded p opts.model bits opts.unboundedM 16 certPrec)
+               SIS.certifyEuclideanProvableUnbounded p mEff bits opts.unboundedM 16 certPrec)
             else
               (s!"Euclidean SIS (∀ β ≥ 2, {if opts.unboundedM then "∀ d ≥ max(n+1, β) [unbounded-m]" else s!"∀ d ∈ [max(n+1, β), {p.effectiveM}]"})",
-               SIS.certifyEuclideanUnbounded p opts.model bits opts.unboundedM 16 certPrec)
+               SIS.certifyEuclideanUnbounded p mEff bits opts.unboundedM 16 certPrec)
           | .linf =>
-            ("Infinity (ℓ_∞) SIS (∀ β ≥ 2, ∀ ζ < m - n under GSA)",
-             SIS.certifyInfinityUnbounded p opts.model bits (99 / 100) 16 certPrec)
-        IO.println s!"UNBOUNDED SIS Certified Check ({opts.model.name}, ≥ 2^{Interval.formatRat bits 2}):"
+            if opts.provableCert then
+              ("Provable GH-Free & GSA-Free Blichfeldt–Stirling / Mordell Infinity (ℓ_∞) SIS (∀ β ≥ 2, ∀ ζ < m - n)",
+               SIS.certifyInfinityProvableUnbounded p mEff bits (99 / 100) 16 certPrec)
+            else if opts.useLGSA then
+              ("Infinity (ℓ_∞) SIS under LGSA (∀ β ≥ 2, ∀ ζ < m - n, Dilithium q-ary plateau)",
+               SIS.certifyInfinityLGSAUnbounded p mEff bits (99 / 100) 16 certPrec)
+            else
+              ("Infinity (ℓ_∞) SIS (∀ β ≥ 2, ∀ ζ < m - n under GSA)",
+               SIS.certifyInfinityUnbounded p mEff bits (99 / 100) 16 certPrec)
+        let okWagner : Bool :=
+          if p.norm == .linf && opts.withWagner then
+            SIS.certifyWagnerSISUnbounded p bits qEff certPrec
+          else true
+        let okSplit : Bool :=
+          if p.norm == .linf && opts.withSplitSieve then
+            SIS.certifySplitSieveUnbounded p mEff bits splitUseD4f 16 certPrec
+          else true
+        let qTag := if qEff then "QUANTUM UNBOUNDED" else "UNBOUNDED"
+        IO.println s!"{qTag} SIS Certified Check ({mEff.name}, ≥ 2^{Interval.formatRat bits 2}):"
         IO.println s!"  Instance     : {if p.tag.isEmpty then "custom" else p.tag} (n={p.n}, q={p.q}, m={p.effectiveM}, bound={Interval.formatRat p.lengthBound 2}, norm={normStr})"
         IO.println s!"  Regime       : {regime}"
-        if ok then
+        if p.norm == .linf && opts.withWagner then
+          IO.println s!"  Wagner-SIS∞  : {if okWagner then s!"PASS (unbounded ∀ r ≥ 1, quantum={qEff})" else "FAIL"}"
+        if p.norm == .linf && opts.withSplitSieve then
+          IO.println s!"  Split-Sieve  : {if okSplit then s!"PASS (unbounded ∀ β ≥ 2, d4f={splitUseD4f})" else "FAIL"}"
+        if okBase && okWagner && okSplit then
           IO.println "  Status       : CERTIFIED UNBOUNDED (PASS)"
           match opts.emitCertPath with
           | some path =>
-            let src := Certificate.emitSISUnboundedCertificate p opts.model bits opts.provableCert opts.unboundedM (99 / 100) 16 certPrec
+            let src := Certificate.emitSISUnboundedCertificate p mEff bits opts.provableCert opts.unboundedM (99 / 100) 16 certPrec opts.useLGSA (p.norm == .linf && opts.withWagner) (p.norm == .linf && opts.withSplitSieve) qEff splitUseD4f
             IO.FS.writeFile path src
             IO.println s!"  Certificate  : wrote {path}"
           | none => pure ()
@@ -2694,8 +2803,313 @@ def runCLI (args : List String) : IO UInt32 := do
                   IO.FS.writeFile path src
                   IO.println s!"  Certificate     : wrote {path}"
               return 0
+        | "ntru-max-q" =>
+          let mEff : RedCostModel :=
+            if opts.quantum && !opts.explicitModel then RedCostModel.BCSS23_d4f else opts.model
+          let qEff : Bool := opts.quantum || mEff.isQuantum
+          let simEff : SimulatorKind :=
+            if opts.explicitSim then opts.simulator
+            else if opts.quantum then SimulatorKind.pnjBkz 0 else .gsa
+          let evalNTRU (np : NTRU.NTRUParams) : Rat :=
+            let u := NTRU.estimateUSVP np mEff simEff
+            if u.found && u.ropLog2.lo < target then u.ropLog2.lo
+            else
+              let d := NTRU.estimateDSD np mEff simEff
+              if d.found && d.ropLog2.lo < target then d.ropLog2.lo
+              else
+                let rep : NTRU.NTRUEstimateReport :=
+                  if opts.quantum then NTRU.estimateQuantum np opts.tightSearch mEff simEff opts.qram
+                  else if opts.tightSearch then NTRU.estimateTight np mEff simEff
+                  else
+                    let b := NTRU.summarizeHybrid (NTRU.estimateBDD np mEff simEff)
+                    { params := np, mode := "search", costModel := mEff, sim := simEff,
+                      attacks := [NTRU.summarizeUSVP u, b, NTRU.summarizeDSD d] }
+                match rep.minRopLog2 with
+                | none => 10000
+                | some b => b.lo
+          let certNTRU (np : NTRU.NTRUParams) : Bool :=
+            let okPre := NTRU.precomputeGuard np certPrec
+            if !okPre then false
+            else
+              let pNorm := np.normalize certPrec
+              let rawH := pNorm.xs.jointMinEntropyBits pNorm.n certPrec
+              let hSp := if rawH ≤ 0 then 1 / 1000000 else rawH
+              let gSc : Rat := if qEff then 1 / 2 else 1
+              let useRot := np.ntruType != .matrix
+              let okHyb := !opts.withHybrid ||
+                NTRU.certifyHybridUnbounded np mEff target hSp gSc useRot 16 16 16 certPrec gSc ||
+                NTRU.certifyHybridUnbounded np mEff target hSp gSc useRot 8 16 16 certPrec gSc
+              let okMitm := !opts.withMITM || NTRU.certifyMITMAndSupportUnbounded np target qEff certPrec
+              if opts.provableCert then
+                NTRU.certifyUSVPProvableProfileUnbounded np mEff target 16 certPrec && okHyb && okMitm
+              else
+                NTRU.certifyUSVPUnbounded np mEff target 16 certPrec &&
+                NTRU.certifyBDDUnbounded np mEff target 16 16 certPrec && okHyb && okMitm
+          let rec bsearchNQ (lo hi : Nat) (best : Option Nat) : Option Nat :=
+            if lo > hi then best
+            else
+              let mid := (lo + hi) / 2
+              let cand : NTRU.NTRUParams := { opts.ntruParams with q := 2 ^ mid, m := opts.ntruParams.n }
+              let ok := evalNTRU cand ≥ target && (!opts.certifyParams || certNTRU cand)
+              if ok then bsearchNQ (mid + 1) hi (some mid)
+              else if mid ≤ lo then best else bsearchNQ lo (mid - 1) best
+          termination_by hi + 1 - lo
+          match bsearchNQ 8 256 none with
+          | none =>
+            IO.eprintln s!"No NTRU modulus q = 2^k (k ≥ 8) meets ≥ {Interval.formatRat target 2} bits."
+            return 2
+          | some bestLogQ =>
+            let bestP : NTRU.NTRUParams := { opts.ntruParams with q := 2 ^ bestLogQ, m := opts.ntruParams.n }
+            let sec := evalNTRU bestP
+            let certOk := if opts.certifyParams then certNTRU bestP else false
+            if opts.jsonOutput then
+              IO.println ("{" ++ s!"\"goal\": \"ntru-max-q\", \"n\": {bestP.n}, \"ntru_type\": \"{bestP.ntruType.name}\", \"target_bits\": {Interval.formatRat target 2}, \"max_logq\": {bestLogQ}, \"achieved_bits\": {Interval.formatRat sec 2}, \"certified_unbounded\": {certOk}" ++ "}")
+            else
+              IO.println s!"NTRU Parameter Search (ntru-max-q, n={bestP.n}, type={bestP.ntruType.name}, model={mEff.name}, target ≥ {Interval.formatRat target 2} bits):"
+              IO.println s!"  Maximum log₂(q) : {bestLogQ} (q = 2^{bestLogQ})"
+              IO.println s!"  Achieved bits   : ≥ {Interval.formatRat sec 2}"
+              if opts.certifyParams then
+                IO.println s!"  Unbounded Cert  : {if certOk then "CERTIFIED UNBOUNDED (PASS)" else "FAILED"}"
+            if opts.certifyParams && certOk then
+              match opts.emitCertPath with
+              | none => pure ()
+              | some path =>
+                let okDsd := !opts.provableCert && NTRU.certifyDSDUnbounded bestP mEff target 16 certPrec
+                let src := Certificate.emitNTRUUnboundedCertificate bestP mEff target opts.provableCert (!opts.provableCert) okDsd 16 certPrec opts.withHybrid opts.withMITM qEff
+                IO.FS.writeFile path src
+                IO.println s!"  Certificate     : wrote {path}"
+            return 0
+        | "ntru-min-n" =>
+          let mEff : RedCostModel :=
+            if opts.quantum && !opts.explicitModel then RedCostModel.BCSS23_d4f else opts.model
+          let qEff : Bool := opts.quantum || mEff.isQuantum
+          let simEff : SimulatorKind :=
+            if opts.explicitSim then opts.simulator
+            else if opts.quantum then SimulatorKind.pnjBkz 0 else .gsa
+          let distValid (d : NoiseDist) (nVal : Nat) : Bool :=
+            match d with
+            | .sparseTernary a b => a + b ≤ nVal
+            | .sparseBinomial _ h => h ≤ nVal
+            | _ => true
+          let evalNTRU (np : NTRU.NTRUParams) : Rat :=
+            let u := NTRU.estimateUSVP np mEff simEff
+            if u.found && u.ropLog2.lo < target then u.ropLog2.lo
+            else
+              let d := NTRU.estimateDSD np mEff simEff
+              if d.found && d.ropLog2.lo < target then d.ropLog2.lo
+              else
+                let rep : NTRU.NTRUEstimateReport :=
+                  if opts.quantum then NTRU.estimateQuantum np opts.tightSearch mEff simEff opts.qram
+                  else if opts.tightSearch then NTRU.estimateTight np mEff simEff
+                  else
+                    let b := NTRU.summarizeHybrid (NTRU.estimateBDD np mEff simEff)
+                    { params := np, mode := "search", costModel := mEff, sim := simEff,
+                      attacks := [NTRU.summarizeUSVP u, b, NTRU.summarizeDSD d] }
+                match rep.minRopLog2 with
+                | none => 10000
+                | some b => b.lo
+          let certNTRU (np : NTRU.NTRUParams) : Bool :=
+            let okPre := NTRU.precomputeGuard np certPrec
+            if !okPre then false
+            else
+              let pNorm := np.normalize certPrec
+              let rawH := pNorm.xs.jointMinEntropyBits pNorm.n certPrec
+              let hSp := if rawH ≤ 0 then 1 / 1000000 else rawH
+              let gSc : Rat := if qEff then 1 / 2 else 1
+              let useRot := np.ntruType != .matrix
+              let okHyb := !opts.withHybrid ||
+                NTRU.certifyHybridUnbounded np mEff target hSp gSc useRot 16 16 16 certPrec gSc ||
+                NTRU.certifyHybridUnbounded np mEff target hSp gSc useRot 8 16 16 certPrec gSc
+              let okMitm := !opts.withMITM || NTRU.certifyMITMAndSupportUnbounded np target qEff certPrec
+              if opts.provableCert then
+                NTRU.certifyUSVPProvableProfileUnbounded np mEff target 16 certPrec && okHyb && okMitm
+              else
+                NTRU.certifyUSVPUnbounded np mEff target 16 certPrec &&
+                NTRU.certifyBDDUnbounded np mEff target 16 16 certPrec && okHyb && okMitm
+          let rec bsearchNN (lo hi : Nat) (best : Option Nat) : Option Nat :=
+            if lo > hi then best
+            else
+              let mid := (lo + hi) / 2
+              let cand : NTRU.NTRUParams := { opts.ntruParams with n := mid, m := mid }
+              let ok := distValid cand.xs mid && distValid cand.xe mid &&
+                evalNTRU cand ≥ target && (!opts.certifyParams || certNTRU cand)
+              if ok then
+                if mid ≤ lo then some mid else bsearchNN lo (mid - 1) (some mid)
+              else bsearchNN (mid + 1) hi best
+          termination_by hi + 1 - lo
+          match bsearchNN 64 4096 none with
+          | none =>
+            IO.eprintln s!"No NTRU dimension n ≤ 4096 meets ≥ {Interval.formatRat target 2} bits."
+            return 2
+          | some bestN =>
+            let bestP : NTRU.NTRUParams := { opts.ntruParams with n := bestN, m := bestN }
+            let sec := evalNTRU bestP
+            let certOk := if opts.certifyParams then certNTRU bestP else false
+            if opts.jsonOutput then
+              IO.println ("{" ++ s!"\"goal\": \"ntru-min-n\", \"q\": {bestP.q}, \"ntru_type\": \"{bestP.ntruType.name}\", \"target_bits\": {Interval.formatRat target 2}, \"min_n\": {bestN}, \"achieved_bits\": {Interval.formatRat sec 2}, \"certified_unbounded\": {certOk}" ++ "}")
+            else
+              IO.println s!"NTRU Parameter Search (ntru-min-n, q={bestP.q}, type={bestP.ntruType.name}, model={mEff.name}, target ≥ {Interval.formatRat target 2} bits):"
+              IO.println s!"  Minimum NTRU n  : {bestN}"
+              IO.println s!"  Achieved bits   : ≥ {Interval.formatRat sec 2}"
+              if opts.certifyParams then
+                IO.println s!"  Unbounded Cert  : {if certOk then "CERTIFIED UNBOUNDED (PASS)" else "FAILED"}"
+            if opts.certifyParams && certOk then
+              match opts.emitCertPath with
+              | none => pure ()
+              | some path =>
+                let okDsd := !opts.provableCert && NTRU.certifyDSDUnbounded bestP mEff target 16 certPrec
+                let src := Certificate.emitNTRUUnboundedCertificate bestP mEff target opts.provableCert (!opts.provableCert) okDsd 16 certPrec opts.withHybrid opts.withMITM qEff
+                IO.FS.writeFile path src
+                IO.println s!"  Certificate     : wrote {path}"
+            return 0
+        | "sis-max-bound" =>
+          let mEff : RedCostModel :=
+            if opts.quantum && !opts.explicitModel then RedCostModel.BCSS23_d4f else opts.model
+          let qEff : Bool := opts.quantum || mEff.isQuantum
+          let shapeEff : SIS.SISShapeModel :=
+            if opts.explicitSim then simToSISShape opts.simulator
+            else if opts.useLGSA || opts.quantum then .lgsa else .gsa
+          let splitUseD4f : Bool := !opts.noD4f
+          let evalSIS (sp : SIS.SISParams) : Rat :=
+            let rep :=
+              if opts.quantum then SIS.estimateQuantum sp opts.tightSearch mEff shapeEff
+              else if opts.tightSearch then SIS.estimateTight sp mEff shapeEff
+              else SIS.estimateFull sp mEff shapeEff
+            match rep.bestRopLog2 with
+            | none => 10000
+            | some b => b.lo
+          let certSIS (sp : SIS.SISParams) : Bool :=
+            match sp.norm with
+            | .l2 =>
+              if sp.lengthBound > (sp.q : Rat) then
+                SIS.certifyLargeNormUnbounded sp mEff target (99 / 100) 16 certPrec
+              else if opts.provableCert then
+                SIS.certifyEuclideanProvableUnbounded sp mEff target opts.unboundedM 16 certPrec
+              else
+                SIS.certifyEuclideanUnbounded sp mEff target opts.unboundedM 16 certPrec
+            | .linf =>
+              let okB :=
+                if opts.provableCert then SIS.certifyInfinityProvableUnbounded sp mEff target (99 / 100) 16 certPrec
+                else if opts.useLGSA then SIS.certifyInfinityLGSAUnbounded sp mEff target (99 / 100) 16 certPrec
+                else SIS.certifyInfinityUnbounded sp mEff target (99 / 100) 16 certPrec
+              let okW := !opts.withWagner || SIS.certifyWagnerSISUnbounded sp target qEff certPrec
+              let okS := !opts.withSplitSieve || SIS.certifySplitSieveUnbounded sp mEff target splitUseD4f 16 certPrec
+              okB && okW && okS
+          let maxB : Nat :=
+            match opts.sisParams.norm with
+            | .linf => max 1 ((opts.sisParams.q - 1) / 2 - 1)
+            | .l2 => max 1 (opts.sisParams.q - 1)
+          let rec bsearchB (lo hi : Nat) (best : Option Nat) : Option Nat :=
+            if lo > hi then best
+            else
+              let mid := (lo + hi) / 2
+              let cand : SIS.SISParams := { opts.sisParams with lengthBound := (mid : Rat) }
+              let ok := evalSIS cand ≥ target && (!opts.certifyParams || certSIS cand)
+              if ok then bsearchB (mid + 1) hi (some mid)
+              else if mid ≤ lo then best else bsearchB lo (mid - 1) best
+          termination_by hi + 1 - lo
+          match bsearchB 1 maxB none with
+          | none =>
+            IO.eprintln s!"No SIS length bound B ≥ 1 meets ≥ {Interval.formatRat target 2} bits."
+            return 2
+          | some bestB =>
+            let bestP : SIS.SISParams := { opts.sisParams with lengthBound := (bestB : Rat) }
+            let sec := evalSIS bestP
+            let certOk := if opts.certifyParams then certSIS bestP else false
+            let normStr := match bestP.norm with | .l2 => "2" | .linf => "oo"
+            if opts.jsonOutput then
+              IO.println ("{" ++ s!"\"goal\": \"sis-max-bound\", \"n\": {bestP.n}, \"q\": {bestP.q}, \"m\": {bestP.effectiveM}, \"norm\": \"{normStr}\", \"target_bits\": {Interval.formatRat target 2}, \"max_bound\": {bestB}, \"achieved_bits\": {Interval.formatRat sec 2}, \"certified_unbounded\": {certOk}" ++ "}")
+            else
+              IO.println s!"SIS Parameter Search (sis-max-bound, n={bestP.n}, q={bestP.q}, m={bestP.effectiveM}, norm={normStr}, model={mEff.name}, target ≥ {Interval.formatRat target 2} bits):"
+              IO.println s!"  Maximum bound B : {bestB}"
+              IO.println s!"  Achieved bits   : ≥ {Interval.formatRat sec 2}"
+              if opts.certifyParams then
+                IO.println s!"  Unbounded Cert  : {if certOk then "CERTIFIED UNBOUNDED (PASS)" else "FAILED"}"
+            if opts.certifyParams && certOk then
+              match opts.emitCertPath with
+              | none => pure ()
+              | some path =>
+                let src := Certificate.emitSISUnboundedCertificate bestP mEff target opts.provableCert opts.unboundedM (99 / 100) 16 certPrec opts.useLGSA (bestP.norm == .linf && opts.withWagner) (bestP.norm == .linf && opts.withSplitSieve) qEff splitUseD4f
+                IO.FS.writeFile path src
+                IO.println s!"  Certificate     : wrote {path}"
+            return 0
+        | "sis-min-n" =>
+          let mEff : RedCostModel :=
+            if opts.quantum && !opts.explicitModel then RedCostModel.BCSS23_d4f else opts.model
+          let qEff : Bool := opts.quantum || mEff.isQuantum
+          let shapeEff : SIS.SISShapeModel :=
+            if opts.explicitSim then simToSISShape opts.simulator
+            else if opts.useLGSA || opts.quantum then .lgsa else .gsa
+          let splitUseD4f : Bool := !opts.noD4f
+          let mkCandN (nVal : Nat) : SIS.SISParams :=
+            let mScaled : Option Nat := match opts.sisParams.m with
+              | none => none
+              | some m0 =>
+                let n0 := max 1 opts.sisParams.n
+                some (max (nVal + 1) (m0 * nVal / n0))
+            { opts.sisParams with n := nVal, m := mScaled }
+          let evalSIS (sp : SIS.SISParams) : Rat :=
+            let rep :=
+              if opts.quantum then SIS.estimateQuantum sp opts.tightSearch mEff shapeEff
+              else if opts.tightSearch then SIS.estimateTight sp mEff shapeEff
+              else SIS.estimateFull sp mEff shapeEff
+            match rep.bestRopLog2 with
+            | none => 10000
+            | some b => b.lo
+          let certSIS (sp : SIS.SISParams) : Bool :=
+            match sp.norm with
+            | .l2 =>
+              if sp.lengthBound > (sp.q : Rat) then
+                SIS.certifyLargeNormUnbounded sp mEff target (99 / 100) 16 certPrec
+              else if opts.provableCert then
+                SIS.certifyEuclideanProvableUnbounded sp mEff target opts.unboundedM 16 certPrec
+              else
+                SIS.certifyEuclideanUnbounded sp mEff target opts.unboundedM 16 certPrec
+            | .linf =>
+              let okB :=
+                if opts.provableCert then SIS.certifyInfinityProvableUnbounded sp mEff target (99 / 100) 16 certPrec
+                else if opts.useLGSA then SIS.certifyInfinityLGSAUnbounded sp mEff target (99 / 100) 16 certPrec
+                else SIS.certifyInfinityUnbounded sp mEff target (99 / 100) 16 certPrec
+              let okW := !opts.withWagner || SIS.certifyWagnerSISUnbounded sp target qEff certPrec
+              let okS := !opts.withSplitSieve || SIS.certifySplitSieveUnbounded sp mEff target splitUseD4f 16 certPrec
+              okB && okW && okS
+          let rec bsearchSN (lo hi : Nat) (best : Option Nat) : Option Nat :=
+            if lo > hi then best
+            else
+              let mid := (lo + hi) / 2
+              let cand := mkCandN mid
+              let ok := evalSIS cand ≥ target && (!opts.certifyParams || certSIS cand)
+              if ok then
+                if mid ≤ lo then some mid else bsearchSN lo (mid - 1) (some mid)
+              else bsearchSN (mid + 1) hi best
+          termination_by hi + 1 - lo
+          match bsearchSN 64 4096 none with
+          | none =>
+            IO.eprintln s!"No SIS dimension n ≤ 4096 meets ≥ {Interval.formatRat target 2} bits."
+            return 2
+          | some bestN =>
+            let bestP := mkCandN bestN
+            let sec := evalSIS bestP
+            let certOk := if opts.certifyParams then certSIS bestP else false
+            let normStr := match bestP.norm with | .l2 => "2" | .linf => "oo"
+            if opts.jsonOutput then
+              IO.println ("{" ++ s!"\"goal\": \"sis-min-n\", \"q\": {bestP.q}, \"m\": {bestP.effectiveM}, \"bound\": {Interval.formatRat bestP.lengthBound 4}, \"norm\": \"{normStr}\", \"target_bits\": {Interval.formatRat target 2}, \"min_n\": {bestN}, \"achieved_bits\": {Interval.formatRat sec 2}, \"certified_unbounded\": {certOk}" ++ "}")
+            else
+              IO.println s!"SIS Parameter Search (sis-min-n, q={bestP.q}, bound={Interval.formatRat bestP.lengthBound 2}, norm={normStr}, model={mEff.name}, target ≥ {Interval.formatRat target 2} bits):"
+              IO.println s!"  Minimum SIS n   : {bestN} (m={bestP.effectiveM})"
+              IO.println s!"  Achieved bits   : ≥ {Interval.formatRat sec 2}"
+              if opts.certifyParams then
+                IO.println s!"  Unbounded Cert  : {if certOk then "CERTIFIED UNBOUNDED (PASS)" else "FAILED"}"
+            if opts.certifyParams && certOk then
+              match opts.emitCertPath with
+              | none => pure ()
+              | some path =>
+                let src := Certificate.emitSISUnboundedCertificate bestP mEff target opts.provableCert opts.unboundedM (99 / 100) 16 certPrec opts.useLGSA (bestP.norm == .linf && opts.withWagner) (bestP.norm == .linf && opts.withSplitSieve) qEff splitUseD4f
+                IO.FS.writeFile path src
+                IO.println s!"  Certificate     : wrote {path}"
+            return 0
         | other =>
-          IO.eprintln s!"Unknown find-params goal '{other}'. Use `max-logq`, `min-n`, `min-h`, `lwr-max-p`, or `lwr-min-n`."
+          IO.eprintln s!"Unknown find-params goal '{other}'. Use `max-logq`, `min-n`, `min-h`, `lwr-max-p`, `lwr-min-n`, `ntru-max-q`, `ntru-min-n`, `sis-max-bound`, or `sis-min-n`."
           return 1
   | "certify-core" :: rest =>
     match parseFlags rest {} with
