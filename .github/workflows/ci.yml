@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  cli-and-cross-validate:
+    name: Native CLI & Cross-Validation (395 tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build native lwe-estimate binary (Std-only)
+        run: ./scripts/lwe-estimate list-schemes >/dev/null
+
+      - name: Run full cross-validation suite
+        run: python3 scripts/cross_validate.py
+
+  proof-audit-and-certs:
+    name: Lean 4 Proof Audit (947 theorems) & Live Kernel Certs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Fetch prebuilt Mathlib cache
+        run: lake exe cache get
+
+      - name: Build FormalLWEestimator and audit all 947 theorems
+        run: |
+          lake build FormalLWEestimator FormalLWEestimatorTest.EstimatorAudit 2>&1 | tee audit.log
+          if grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" audit.log; then
+            echo "ERROR: non-standard axiom detected!" >&2
+            exit 1
+          fi
+
+      - name: Live --verify-cert kernel checks (LWE, NTRU, SIS, LPN, Hybrid, CheapSampler)
+        run: |
+          ./scripts/lwe-estimate certify-all --unbounded Kyber512 --bits 139 --model MATZOV --emit-cert build/ci_lwe.lean
+          ./scripts/lwe-estimate --verify-cert build/ci_lwe.lean
+          ./scripts/lwe-estimate certify-ntru Falcon512_SKR --with-hybrid --mitm-hybrid --with-babai --bits 130 --emit-cert build/ci_ntru.lean
+          ./scripts/lwe-estimate --verify-cert build/ci_ntru.lean
+          ./scripts/lwe-estimate certify-sis ML_DSA_44_MSIS_WkUnf --lgsa --with-wagner --with-split-sieve --bits 100 --emit-cert build/ci_sis.lean
+          ./scripts/lwe-estimate --verify-cert build/ci_sis.lean
+          ./scripts/lwe-estimate certify-lpn LWYY24_Z2_64_Reg --no-sd2 --tail-bits 20 --bits 30 --emit-cert build/ci_lpn.lean
+          ./scripts/lwe-estimate --verify-cert build/ci_lpn.lean
+          ./scripts/lwe-estimate certify-hybrid-lwe-lpn --lwe-bits 128 --lpn-bits 132 --k-bits 12 --bits 128 --hedged --emit-cert build/ci_hybrid.lean
+          ./scripts/lwe-estimate --verify-cert build/ci_hybrid.lean
+          ./scripts/lwe-estimate certify-cheap-sampler --src-bits 129 --bits 128 --n 1024 --m 2048 --j 18 --nu 1/2 --sigma 32/10 --tail-bound 13 --emit-cert build/ci_cheap.lean
+          ./scripts/lwe-estimate --verify-cert build/ci_cheap.lean

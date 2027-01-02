@@ -376,6 +376,8 @@ open FormalLWEestimator.Estimator
 
 namespace FormalLWECertificate
 
+set_option maxRecDepth 200000
+
 def targetParams : LWEParams :=
   {paramsLiteral params}
 
@@ -383,11 +385,13 @@ def targetModel : RedCostModel := {modelLiteral model}
 
 def targetBits : Rat := {ratLiteral targetBits}
 
+set_option maxHeartbeats 0 in
 /-- Kernel-checked exhaustive uSVP lower-bound certificate across all β ∈ [40, {maxBeta}]. -/
 theorem usvp_certified :
     PrimalUSVP.certifyLowerBound targetParams targetModel targetBits {maxBeta} {prec} = true := by
   decide +kernel
 
+set_option maxHeartbeats 0 in
 theorem pre_ok :
     PrimalUSVP.precomputeGuard targetParams {prec} = true := by
   decide +kernel
